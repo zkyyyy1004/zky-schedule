@@ -33,6 +33,9 @@ export const TH = {
   matcha: { bg: '#e3efd0', card: '#ffffff', ac: '#5e8c31', pi: '#ffffff', ink: '#24361a', sub: '#6f8a5a' }
 };
 export const TN = { pink: '핑크', night: '밤하늘', mint: '민트', lav: '라벤더', sky: '하늘', lemon: '레몬', peach: '복숭아', cherry: '체리', choco: '초코', mono: '블랙', grape: '포도', matcha: '말차' };
+// 방송 후 다시보기 링크 버튼 (https 링크만)
+const vod = x => !/^https:\/\//.test(x.link || '') ? '' :
+  `<a class="vod" href="${esc(x.link)}" target="_blank" rel="noopener">▶ ${/youtu/.test(x.link) ? '유튜브 ' : /chzzk/.test(x.link) ? '치지직 ' : ''}다시보기</a>`;
 export const KN = { radio: '심야빵떡', horror: '공포게임', maple: '메이플랜드' };
 export const EMPTY = { title: '즈키쿠 주간 방송 일정', theme: 'pink', foot: '유튜브 · 치지직 @즈키쿠', note: '', img: '', weeks: {} };
 
@@ -68,14 +71,14 @@ export function render(s, st) {
   const pic = !td || td.empty ? 'think' : td.off ? 'rest' : td.slots?.find(x => x.kind)?.kind || 'on';
   $('todayBox').innerHTML = `<img class="hero" src="icons/${pic}.jpg?v=3" alt=""><div class="tb"><div class="tl">오늘 · ${now.getMonth() + 1}월 ${now.getDate()}일 (${D[now.getDay()]})</div>` +
     (!td || td.empty ? '<div class="tg sm">오늘 일정은 아직 없어요</div>' : td.off ? `<div class="tg">오늘은 휴방이에요</div>${td.offMsg ? `<div class="tm">${esc(td.offMsg)}</div>` : ''}`
-      : td.slots.map(x => `<div class="tg">${esc(x.game || '미정')}${x.time ? `<span>${esc(x.time)}</span>` : ''}</div>`).join('')) + '</div>';
+      : td.slots.map(x => `<div class="tg">${esc(x.game || '미정')}${x.time ? `<span>${esc(x.time)}</span>` : ''}</div>${vod(x)}`).join('')) + '</div>';
   // 일정이 없는 주도 7칸은 그대로 보여줌
   const w = st.week || { days: D.map(() => ({ empty: true })) };
   $('list').innerHTML = w.days.map((d, i) => {
     const dt = add(st.sel, i);
     return `<div class="d${d.off ? ' off' : ''}${+dt == +now ? ' today' : ''}${i == 0 ? ' sun' : i == 6 ? ' sat' : ''}">${+dt == +now ? '<em class="now">오늘</em>' : ''}<div class="pill">${D[i]}<small>${dt.getMonth() + 1}.${dt.getDate()}</small></div><div>` +
       (d.empty ? '<div class="om">준비 중</div>' : d.off ? `<div class="g">휴방</div>${d.offMsg ? `<div class="om">${esc(d.offMsg)}</div>` : ''}`
-        : d.slots.map(x => `<div class="g">${esc(x.game || '미정')}${x.time ? `<span>${esc(x.time)}</span>` : ''}</div>`).join('')) + '</div></div>';
+        : d.slots.map(x => `<div class="g">${esc(x.game || '미정')}${x.time ? `<span>${esc(x.time)}</span>` : ''}</div>${vod(x)}`).join('')) + '</div></div>';
   }).join('');
   // 폰: 요일 탭 + 고른 날 상세 (기본은 이번 주면 오늘, 아니면 일요일)
   const di = st.day ?? (+sunOf(now) == +st.sel ? now.getDay() : 0);
@@ -86,7 +89,7 @@ export function render(s, st) {
   const dd = w.days[di], ddt = add(st.sel, di);
   $('detail').innerHTML = `<div class="dt-h">${D[di]}요일 · ${ddt.getMonth() + 1}월 ${ddt.getDate()}일${+ddt == +now ? ' · 오늘' : ''}</div>` +
     (dd.empty ? '<div class="g">아직 준비 중이에요</div>' : dd.off ? `<div class="g">휴방</div>${dd.offMsg ? `<div class="om">${esc(dd.offMsg)}</div>` : ''}`
-      : dd.slots.map(x => `<div class="g"><em>${esc(x.game || '미정')}${KN[x.kind] ? `<small class="kd">${KN[x.kind]}</small>` : ''}</em>${x.time ? `<span>${esc(x.time)}</span>` : ''}</div>`).join(''));
+      : dd.slots.map(x => `<div class="g"><em>${esc(x.game || '미정')}${KN[x.kind] ? `<small class="kd">${KN[x.kind]}</small>` : ''}</em>${x.time ? `<span>${esc(x.time)}</span>` : ''}</div>${vod(x)}`).join(''));
   $('mt').textContent = `${st.vm.getFullYear()}년 ${st.vm.getMonth() + 1}월`;
   const nx = new Date(st.vm.getFullYear(), st.vm.getMonth() + 1, 1); let h = '';
   for (let w = sunOf(st.vm); w < nx; w = add(w, 7)) h += `<button type="button" class="wk${+w == +st.sel ? ' sel' : ''}${s.weeks?.[key(w)] ? ' has' : ''}" data-k="${key(w)}" aria-label="${wlab(w)}" aria-pressed="${+w == +st.sel}">` +
