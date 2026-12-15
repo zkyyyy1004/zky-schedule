@@ -94,6 +94,8 @@ export function render(s, st) {
   }).join('');
   // 고른 날 상세 (PC는 큰 카드, 폰은 요일 탭 아래)
   $('detail').innerHTML = dayCard(w.days[di], add(st.sel, di));
+  $('detail').classList.toggle('same', +add(st.sel, di) == +now); // 폰: 오늘 고르면 위 오늘 카드와 같아서 숨김
+  $('wl').textContent = $('range').textContent;
   $('mt').textContent = `${st.vm.getFullYear()}년 ${st.vm.getMonth() + 1}월`;
   const nx = new Date(st.vm.getFullYear(), st.vm.getMonth() + 1, 1); let h = '';
   for (let w = sunOf(st.vm); w < nx; w = add(w, 7)) h += `<button type="button" class="wk${+w == +st.sel ? ' sel' : ''}${s.weeks?.[key(w)] ? ' has' : ''}" data-k="${key(w)}" aria-label="${wlab(w)}" aria-pressed="${+w == +st.sel}">` +

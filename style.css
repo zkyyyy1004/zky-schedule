@@ -1,8 +1,8 @@
 :root{color-scheme:light;--bg:#ffd6e4;--card:#fff;--ac:#ff5c8a;--pi:#fff;--ink:#3a1f2b;--sub:#a0607a}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
-h1,h2{font-family:Jua,sans-serif;font-weight:400}
-button,input,select,textarea{font:16px "Gowun Dodum",sans-serif;color:var(--ink)}
+body{margin:0;-webkit-font-smoothing:antialiased;font-synthesis:none;letter-spacing:-.01em;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2{font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif;font-weight:800;letter-spacing:-.02em}
+button,input,select,textarea{font:16px "Pretendard Variable",Pretendard,system-ui,sans-serif;color:var(--ink)}
 button{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--ac);color:var(--pi);cursor:pointer}
 button:disabled{opacity:.4;cursor:default}
 .ghost{background:transparent;color:var(--sub);border:1.5px solid color-mix(in srgb,var(--sub) 45%,transparent)}
@@ -35,31 +35,31 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2
 .d{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:center;background:var(--card);border-radius:22px;padding:14px 18px;margin-bottom:10px}
 .d{position:relative}.d.off{opacity:.55}.d.today{background:color-mix(in srgb,var(--ac) 9%,var(--card));opacity:1}
 .d.sel{box-shadow:0 0 0 3px var(--ac);opacity:1}#list .d{cursor:pointer}
-.now{position:absolute;top:-10px;left:16px;background:var(--ac);color:var(--pi);font:13px/1.6 Jua,sans-serif;font-style:normal;padding:0 10px;border-radius:999px}
-.pill{width:56px;height:56px;border-radius:50%;background:var(--ac);color:var(--pi);display:flex;flex-direction:column;align-items:center;justify-content:center;font:24px/1 Jua,sans-serif}
-.pill small{font:12px/1.3 "Gowun Dodum",sans-serif}
+.now{position:absolute;top:-10px;left:16px;background:var(--ac);color:var(--pi);font:800 13px/1.6 "Pretendard Variable",Pretendard,system-ui,sans-serif;font-style:normal;padding:0 10px;border-radius:999px}
+.pill{width:56px;height:56px;border-radius:50%;background:var(--ac);color:var(--pi);display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 24px/1 "Pretendard Variable",Pretendard,system-ui,sans-serif}
+.pill small{font:12px/1.3 "Pretendard Variable",Pretendard,system-ui,sans-serif}
 /* 요일 동그라미는 연한 배경 + 진한 글자, 오늘만 진하게 */
 .pill{background:color-mix(in srgb,var(--ac) 16%,var(--card));color:var(--ac)}
 .d.sun .pill{background:color-mix(in srgb,var(--sun) 16%,var(--card));color:var(--sun)}.d.sat .pill{background:color-mix(in srgb,var(--sat) 16%,var(--card));color:var(--sat)}
 .d.off .pill{background:color-mix(in srgb,var(--sub) 16%,var(--card));color:var(--sub)}
 .d.today .pill{background:var(--ac);color:var(--pi)}
-.g{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font:23px/1.25 Jua,sans-serif;overflow-wrap:anywhere}
+.g{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font:800 23px/1.25 "Pretendard Variable",Pretendard,system-ui,sans-serif;overflow-wrap:anywhere}
 .g+.g{border-top:2px solid var(--bg);margin-top:8px;padding-top:8px}
 .g span{color:var(--ac);font-size:20px;flex:none}
-.vod{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:999px;background:var(--ac);color:var(--pi);font:13px/1.5 Jua,sans-serif;text-decoration:none}
+.vod{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:999px;background:var(--ac);color:var(--pi);font:800 13px/1.5 "Pretendard Variable",Pretendard,system-ui,sans-serif;text-decoration:none}
 #todayBox .vod{background:var(--pi);color:var(--ac)}
 .tg em{font-style:normal}
-.kd{display:inline-block;font:13px/1.7 "Gowun Dodum",sans-serif;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac);padding:0 9px;border-radius:999px;margin-inline-start:8px;vertical-align:middle}
+.kd{display:inline-block;font:13px/1.7 "Pretendard Variable",Pretendard,system-ui,sans-serif;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac);padding:0 9px;border-radius:999px;margin-inline-start:8px;vertical-align:middle}
 #install{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:8;display:flex;align-items:center;gap:10px;background:var(--card);color:var(--ink);border-radius:18px;padding:10px 10px 10px 12px;box-shadow:0 8px 30px #0003}
 #install img{width:40px;height:40px;border-radius:10px;flex:none}
 #install p{margin:0;flex:1;font-size:14px;line-height:1.4}
-#install b{font:16px Jua,sans-serif;display:block}
+#install b{font:800 16px "Pretendard Variable",Pretendard,system-ui,sans-serif;display:block}
 #install .x{width:36px;min-height:36px;padding:0;background:transparent;color:var(--sub);font-size:18px}#todayBox .kd{background:var(--pi)}
 #list .vp{display:none}
 .om{color:var(--sub);font-size:16px;margin-top:2px;overflow-wrap:anywhere}
 #todayBox{background:var(--ac);color:var(--pi);border-radius:26px;padding:20px 24px;margin-bottom:16px}
 .tl{font-size:15px;opacity:.85}
-.tg{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font:clamp(28px,5cqi,40px)/1.2 Jua,sans-serif;overflow-wrap:anywhere;margin-top:6px}
+.tg{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font:800 clamp(28px,5cqi,40px)/1.2 "Pretendard Variable",Pretendard,system-ui,sans-serif;overflow-wrap:anywhere;margin-top:6px}
 .tg span{font-size:.75em;flex:none}
 .tm{font-size:17px;margin-top:4px;opacity:.9}
 .empty{background:var(--card);border-radius:22px;padding:48px 20px;text-align:center;color:var(--sub);font-size:18px}
@@ -77,14 +77,14 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2
 /* 방송 있는 날: 동그라미 + 굵게 */
 .wk span.on{box-shadow:inset 0 0 0 2px var(--ac);font-weight:700}.wk.sel span.on{box-shadow:inset 0 0 0 2px var(--pi)}
 .wk .o{opacity:.35}.wk .t{text-decoration:underline 2px;font-weight:700}
-#wlabel{margin:12px 0 2px;font:22px Jua,sans-serif;color:var(--ac);text-align:center}
+#wlabel{margin:12px 0 2px;font:800 22px "Pretendard Variable",Pretendard,system-ui,sans-serif;color:var(--ac);text-align:center}
 .hint{margin:0;text-align:center;font-size:13px;color:var(--sub)}
-.note{background:var(--card);border-radius:22px;padding:16px 18px;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere;font:19px/1.5 Jua,sans-serif}
+.note{background:var(--card);border-radius:22px;padding:16px 18px;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere;font:800 19px/1.5 "Pretendard Variable",Pretendard,system-ui,sans-serif}
 #foot,#upd{margin:12px 4px 0;color:var(--sub);text-align:center}
 #upd{font-size:13px;margin-top:4px}
 .push{display:block;margin:12px auto 0}
 .push-hint{font-size:13px;color:var(--sub);text-align:center;margin:8px 0 0}
-#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font:18px Jua,sans-serif;box-shadow:0 6px 24px #0004;z-index:9;max-width:calc(100% - 32px);text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font:800 18px "Pretendard Variable",Pretendard,system-ui,sans-serif;box-shadow:0 6px 24px #0004;z-index:9;max-width:calc(100% - 32px);text-align:center}
 
 /* PC: 앱처럼 한 화면 — 왼쪽 달력, 오른쪽 위 일주일 7칸, 그 아래 오늘 상세 */
 @container (min-width:721px){
@@ -120,8 +120,11 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2
   header .wrap{gap:10px}
   .appi{display:block;width:40px;height:40px;border-radius:12px;flex:none}
   header h1{font-size:22px}#range{font-size:13px;margin-top:2px}
-  .wnav{display:flex;gap:6px;margin-inline-start:auto;flex:none}
+  #range{display:none}
+  .wnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+  .wnav span{font:700 15px "Pretendard Variable",Pretendard,system-ui,sans-serif;color:var(--ink)}
   .wnav button{width:40px;min-height:40px;padding:0;border-radius:50%;background:var(--card);color:var(--ink);font-size:22px;box-shadow:0 2px 10px #0000000f}
+  #detail.same{display:none!important}
   main.wrap{grid-template-columns:minmax(0,1fr);padding-top:10px;gap:12px}main.wrap>section{order:-1}
   #todayBox{padding:10px 10px 14px;margin-bottom:12px}
   .hero{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;margin-bottom:10px}
@@ -129,7 +132,7 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2
   #chips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;background:var(--card);border-radius:22px;padding:8px;box-shadow:0 4px 16px #0000000d}
   .chip{min-height:0;padding:8px 0 6px;background:transparent;color:var(--ink);border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:1px}
   .chip .cd{font-size:12px;color:var(--sub)}.chip.sun .cd{color:var(--sun)}.chip.sat .cd{color:var(--sat)}
-  .chip b{font:20px/1.2 Jua,sans-serif}
+  .chip b{font:800 20px/1.2 "Pretendard Variable",Pretendard,system-ui,sans-serif}
   .chip.tdy:not(.sel) b{color:var(--ac);text-decoration:underline 2px;text-underline-offset:3px}
   .dot{width:6px;height:6px;border-radius:50%;margin-top:2px}.dot.on{background:var(--ac)}.dot.off{background:color-mix(in srgb,var(--sub) 45%,transparent)}
   .chip.sel{background:var(--ac);color:var(--pi)}.chip.sel .cd{color:var(--pi)}.chip.sel .dot.on{background:var(--pi)}

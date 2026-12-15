@@ -6,7 +6,8 @@
 <link rel="icon" href="icons/icon-192.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css?v=24">
 <style>
 #login{min-height:100vh;display:grid;place-items:center;text-align:center;padding:16px}
 #login h1{font-size:40px;margin:0 0 16px}
@@ -18,7 +19,7 @@ form{display:grid;gap:18px;background:var(--card);border-radius:22px;padding:18p
 label>span,.lbl{display:block;font-size:14px;color:var(--sub);margin-bottom:6px}
 .day{padding:10px 12px;border-radius:16px;border:1.5px solid color-mix(in srgb,var(--sub) 30%,transparent);margin-bottom:10px}
 .dh{display:flex;align-items:center;gap:10px}.dh .add{margin-inline-start:auto;min-height:36px;font-size:14px}
-.day b{font:24px Jua,sans-serif;color:var(--ac);width:30px;text-align:center}
+.day b{font:800 22px "Pretendard Variable",sans-serif;color:var(--ac);width:30px;text-align:center}
 .day.off b{color:var(--sub)}.day.off .sl{display:none}
 .omi{margin-top:8px}.day:not(.off) .omi{display:none}
 .off-t{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--sub);min-height:44px}
@@ -35,7 +36,7 @@ label>span,.lbl{display:block;font-size:14px;color:var(--sub);margin-bottom:6px}
 .file{min-height:44px;padding:0 16px;border-radius:12px;background:var(--ac);color:var(--pi);display:inline-flex;align-items:center;cursor:pointer}
 .file input{display:none}
 details{background:var(--card);border-radius:22px;padding:14px 18px;margin-top:16px}
-summary{cursor:pointer;font:20px Jua,sans-serif;min-height:32px}
+summary{cursor:pointer;font:800 18px "Pretendard Variable",sans-serif;min-height:32px}
 #out{width:100%;max-width:420px;display:block;border-radius:16px;margin:12px 0}
 .pv{border-radius:22px;outline:2px dashed color-mix(in srgb,var(--sub) 45%,transparent);background:var(--bg)}
 .pvl{font-size:13px;color:var(--sub);padding:10px 12px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -77,7 +78,7 @@ summary{cursor:pointer;font:20px Jua,sans-serif;min-height:32px}
 
 <div class="pv"><div class="pvl"><span>미리보기 — 쿠식이들이 보는 화면</span><span class="seg" id="seg"><button type="button" data-m="phone" aria-pressed="true">폰</button><button type="button" data-m="pc" aria-pressed="false">PC</button></span></div>
 <div class="frame" id="frame"><div class="view">
-<header><div class="wrap"><img class="appi" src="icons/icon-192.png?v=2" alt=""><div><h1 id="ttl"></h1><p id="range"></p></div><img id="char" alt="방송 캐릭터" hidden><div class="wnav"><button type="button" id="pw" aria-label="지난주">‹</button><button type="button" id="nw" aria-label="다음주">›</button></div>
+<header><div class="wrap"><img class="appi" src="icons/icon-192.png?v=2" alt=""><div><h1 id="ttl"></h1><p id="range"></p></div><img id="char" alt="방송 캐릭터" hidden>
 <nav class="links top" aria-label="채널 링크"><a href="https://cafe.naver.com/findzky" aria-label="네이버 카페" title="네이버 카페"><img src="https://cafe.naver.com/favicon.ico" alt=""></a><a href="https://www.youtube.com/@즈키쿠" aria-label="유튜브" title="유튜브"><img src="https://www.google.com/s2/favicons?domain=youtube.com&amp;sz=64" alt=""></a><a href="https://chzzk.naver.com/25d498f6a601853e6b1d16d2e7884494" aria-label="치지직" title="치지직"><img src="https://www.google.com/s2/favicons?domain=chzzk.naver.com&amp;sz=64" alt=""></a></nav></div></header>
 <main class="wrap">
 <aside>
@@ -88,7 +89,7 @@ summary{cursor:pointer;font:20px Jua,sans-serif;min-height:32px}
 <nav class="links bot" aria-label="채널 링크"><a href="https://cafe.naver.com/findzky" aria-label="네이버 카페" title="네이버 카페"><img src="https://cafe.naver.com/favicon.ico" alt=""></a><a href="https://www.youtube.com/@즈키쿠" aria-label="유튜브" title="유튜브"><img src="https://www.google.com/s2/favicons?domain=youtube.com&amp;sz=64" alt=""></a><a href="https://chzzk.naver.com/25d498f6a601853e6b1d16d2e7884494" aria-label="치지직" title="치지직"><img src="https://www.google.com/s2/favicons?domain=chzzk.naver.com&amp;sz=64" alt=""></a></nav>
 <p id="foot"></p><p id="upd"></p>
 </aside>
-<section><div id="todayBox"></div><div id="chips"></div><div id="detail"></div><div id="list"></div></section>
+<section><div id="todayBox"></div><div class="wnav"><button type="button" id="pw" aria-label="지난주">‹</button><span id="wl"></span><button type="button" id="nw" aria-label="다음주">›</button></div><div id="chips"></div><div id="detail"></div><div id="list"></div></section>
 </main>
 </div></div>
 </div>
@@ -103,7 +104,7 @@ summary{cursor:pointer;font:20px Jua,sans-serif;min-height:32px}
 <div id="toast" role="status" hidden></div>
 
 <script type="module">
-import { db, ref, TH, TN, EMPTY, D, render, bindCal, sunOf, key, add, today, wlab, p2, toast, $ } from './common.js?v=23';
+import { db, ref, TH, TN, EMPTY, D, render, bindCal, sunOf, key, add, today, wlab, p2, toast, $ } from './common.js?v=24';
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getDoc, setDoc, addDoc, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 

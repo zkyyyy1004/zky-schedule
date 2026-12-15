@@ -9,12 +9,11 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="방송 일정">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css?v=24">
 </head><body>
 <div class="view">
-<header><div class="wrap"><img class="appi" src="icons/icon-192.png?v=2" alt=""><div><h1 id="ttl">즈키쿠 주간 방송 일정</h1><p id="range"></p></div><img id="char" alt="방송 캐릭터" hidden><div class="wnav"><button type="button" id="pw" aria-label="지난주">‹</button><button type="button" id="nw" aria-label="다음주">›</button></div>
+<header><div class="wrap"><img class="appi" src="icons/icon-192.png?v=2" alt=""><div><h1 id="ttl">즈키쿠 주간 방송 일정</h1><p id="range"></p></div><img id="char" alt="방송 캐릭터" hidden>
 <nav class="links top" aria-label="채널 링크"><a href="https://cafe.naver.com/findzky" aria-label="네이버 카페" title="네이버 카페"><img src="https://cafe.naver.com/favicon.ico" alt=""></a><a href="https://www.youtube.com/@즈키쿠" aria-label="유튜브" title="유튜브"><img src="https://www.google.com/s2/favicons?domain=youtube.com&amp;sz=64" alt=""></a><a href="https://chzzk.naver.com/25d498f6a601853e6b1d16d2e7884494" aria-label="치지직" title="치지직"><img src="https://www.google.com/s2/favicons?domain=chzzk.naver.com&amp;sz=64" alt=""></a></nav></div></header>
 <main class="wrap">
 <aside>
@@ -26,14 +25,14 @@
 <p id="foot"></p><p id="upd"></p>
 <button type="button" class="push" id="push" hidden>알림 받기</button><p class="push-hint" id="pushHint" hidden></p>
 </aside>
-<section><div id="todayBox"></div><div id="chips"></div><div id="detail"></div><div id="list" aria-live="polite"><div class="empty">일정을 불러오는 중이에요…</div></div></section>
+<section><div id="todayBox"></div><div class="wnav"><button type="button" id="pw" aria-label="지난주">‹</button><span id="wl"></span><button type="button" id="nw" aria-label="다음주">›</button></div><div id="chips"></div><div id="detail"></div><div id="list" aria-live="polite"><div class="empty">일정을 불러오는 중이에요…</div></div></section>
 </main>
 </div>
 <div id="toast" role="status" hidden></div>
 <div id="install" hidden><img src="icons/icon-192.png?v=2" alt=""><p><b>홈 화면에 추가하기</b><span id="instMsg"></span></p><button type="button" id="instBtn" hidden>추가</button><button type="button" class="x" id="instX" aria-label="닫기">✕</button></div>
 
 <script type="module">
-import { db, ref, VAPID, render, bindCal, sunOf, key, today, toast, $ } from './common.js?v=23';
+import { db, ref, VAPID, render, bindCal, sunOf, key, today, toast, $ } from './common.js?v=24';
 import { onSnapshot, doc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const now = today();
