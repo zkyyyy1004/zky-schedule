@@ -35,7 +35,7 @@ export const TH = {
 export const TN = { pink: '핑크', night: '밤하늘', mint: '민트', lav: '라벤더', sky: '하늘', lemon: '레몬', peach: '복숭아', cherry: '체리', choco: '초코', mono: '블랙', grape: '포도', matcha: '말차' };
 // 방송 후 다시보기 링크 버튼 (https 링크만)
 const vod = x => !/^https:\/\//.test(x.link || '') ? '' :
-  `<a class="vod" href="${esc(x.link)}" target="_blank" rel="noopener">▶ ${/youtu/.test(x.link) ? '유튜브 ' : /chzzk/.test(x.link) ? '치지직 ' : ''}다시보기</a>`;
+  `<a class="vod" href="${esc(x.link)}" target="_blank" rel="noopener">▶ <span class="vp">${/youtu/.test(x.link) ? '유튜브 ' : /chzzk/.test(x.link) ? '치지직 ' : ''}</span>다시보기</a>`;
 export const KN = { radio: '심야빵떡', horror: '공포게임', maple: '메이플랜드' };
 export const EMPTY = { title: '즈키쿠 주간 방송 일정', theme: 'pink', foot: '유튜브 · 치지직 @즈키쿠', note: '', img: '', weeks: {} };
 
