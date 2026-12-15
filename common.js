@@ -69,7 +69,7 @@ export function render(s, st) {
   const w = st.week;
   $('list').innerHTML = !w ? '<div class="empty">이 주 일정은 아직 준비 중이에요</div>' : w.days.map((d, i) => {
     const dt = add(st.sel, i);
-    return `<div class="d${d.off ? ' off' : ''}${+dt == +now ? ' today' : ''}${i == 0 ? ' sun' : i == 6 ? ' sat' : ''}"><div class="pill">${D[i]}<small>${dt.getMonth() + 1}.${dt.getDate()}</small></div><div>` +
+    return `<div class="d${d.off ? ' off' : ''}${+dt == +now ? ' today' : ''}${i == 0 ? ' sun' : i == 6 ? ' sat' : ''}">${+dt == +now ? '<em class="now">오늘</em>' : ''}<div class="pill">${D[i]}<small>${dt.getMonth() + 1}.${dt.getDate()}</small></div><div>` +
       (d.off ? `<div class="g">휴방</div>${d.offMsg ? `<div class="om">${esc(d.offMsg)}</div>` : ''}`
         : d.slots.map(x => `<div class="g">${esc(x.game || '미정')}${x.time ? `<span>${esc(x.time)}</span>` : ''}</div>`).join('')) + '</div></div>';
   }).join('');

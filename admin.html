@@ -6,7 +6,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <style>
 #login{min-height:100vh;display:grid;place-items:center;text-align:center;padding:16px}
 #login h1{font-size:40px;margin:0 0 16px}
@@ -76,13 +76,14 @@ summary{cursor:pointer;font:20px Jua,sans-serif;min-height:32px}
 <div class="pv"><div class="pvl"><span>미리보기 — 쿠식이들이 보는 화면</span><span class="seg" id="seg"><button type="button" data-m="phone" aria-pressed="true">폰</button><button type="button" data-m="pc" aria-pressed="false">PC</button></span></div>
 <div class="frame" id="frame"><div class="view">
 <header><div class="wrap"><div><h1 id="ttl"></h1><p id="range"></p></div><img id="char" alt="방송 캐릭터" hidden>
-<nav class="links" aria-label="채널 링크"><a href="https://cafe.naver.com/findzky">카페</a><a href="https://www.youtube.com/@즈키쿠">유튜브</a><a href="https://chzzk.naver.com/25d498f6a601853e6b1d16d2e7884494">치지직</a></nav></div></header>
+<nav class="links top" aria-label="채널 링크"><a href="https://cafe.naver.com/findzky">카페</a><a href="https://www.youtube.com/@즈키쿠">유튜브</a><a href="https://chzzk.naver.com/25d498f6a601853e6b1d16d2e7884494">치지직</a></nav></div></header>
 <main class="wrap">
 <aside>
 <div class="cal"><div class="ch"><button type="button" id="pm" aria-label="이전 달">‹</button><h2 id="mt"></h2><button type="button" id="nm" aria-label="다음 달">›</button></div>
 <div class="dw"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
 <div id="grid"></div><p id="wlabel"></p><p class="hint">달력에서 주를 누르면 그 주 일정이 보여요</p></div>
 <div class="note" id="note" hidden></div>
+<nav class="links bot" aria-label="채널 링크"><a href="https://cafe.naver.com/findzky">카페</a><a href="https://www.youtube.com/@즈키쿠">유튜브</a><a href="https://chzzk.naver.com/25d498f6a601853e6b1d16d2e7884494">치지직</a></nav>
 <p id="foot"></p><p id="upd"></p>
 </aside>
 <section><div id="todayBox"></div><div id="list"></div></section>
@@ -100,7 +101,7 @@ summary{cursor:pointer;font:20px Jua,sans-serif;min-height:32px}
 <div id="toast" role="status" hidden></div>
 
 <script type="module">
-import { db, ref, TH, TN, EMPTY, D, render, bindCal, sunOf, key, add, today, wlab, p2, toast, $ } from './common.js?v=3';
+import { db, ref, TH, TN, EMPTY, D, render, bindCal, sunOf, key, add, today, wlab, p2, toast, $ } from './common.js?v=4';
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getDoc, setDoc, addDoc, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
