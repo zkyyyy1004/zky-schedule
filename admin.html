@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>방송 일정 관리</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+#login{min-height:100vh;display:grid;place-items:center;text-align:center;padding:16px}
+#login h1{font-size:40px;margin:0 0 16px}
+.adm{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;max-width:1500px;margin:0 auto;padding:16px 16px 140px}
+@media(min-width:1000px){.adm{grid-template-columns:minmax(0,440px) minmax(0,1fr)}.pv{position:sticky;top:16px;max-height:calc(100vh - 140px);overflow:auto}}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.top h1{margin:0;font-size:30px;margin-inline-end:auto}
+#who{font-size:13px;color:var(--sub)}
+form{display:grid;gap:18px;background:var(--card);border-radius:22px;padding:18px}
+label>span,.lbl{display:block;font-size:14px;color:var(--sub);margin-bottom:6px}
+.day{padding:10px 12px;border-radius:16px;border:1.5px solid color-mix(in srgb,var(--sub) 30%,transparent);margin-bottom:10px}
+.dh{display:flex;align-items:center;gap:10px}.dh .add{margin-inline-start:auto;min-height:36px;font-size:14px}
+.day b{font:24px Jua,sans-serif;color:var(--ac);width:30px;text-align:center}
+.day.off b{color:var(--sub)}.day.off .sl{display:none}
+.omi{margin-top:8px}.day:not(.off) .omi{display:none}
+.off-t{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--sub);min-height:44px}
+.off-t input,.chk input{width:20px;height:20px;accent-color:var(--ac)}
+.slot{display:grid;grid-template-columns:minmax(0,1fr) 92px 44px;gap:8px;margin-top:8px}
+.x{padding:0}
+.th{display:flex;gap:10px;flex-wrap:wrap}
+.th label{cursor:pointer}.th input{position:absolute;opacity:0}
+.th i{display:block;width:44px;height:44px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px #0002}
+.th input:checked+i{box-shadow:0 0 0 3px var(--ink)}.th input:focus-visible+i{outline:3px solid var(--ac)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.file{min-height:44px;padding:0 16px;border-radius:12px;background:var(--ac);color:var(--pi);display:inline-flex;align-items:center;cursor:pointer}
+.file input{display:none}
+details{background:var(--card);border-radius:22px;padding:14px 18px;margin-top:16px}
+summary{cursor:pointer;font:20px Jua,sans-serif;min-height:32px}
+#out{width:100%;max-width:420px;display:block;border-radius:16px;margin:12px 0}
+.pv{border-radius:22px;outline:2px dashed color-mix(in srgb,var(--sub) 45%,transparent);background:var(--bg)}
+.pvl{font-size:13px;color:var(--sub);padding:10px 16px 0}
+.bar{position:fixed;inset-inline:0;bottom:0;background:var(--card);box-shadow:0 -4px 20px #0002;padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:5}
+.bar .in{max-width:1500px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.chk{display:flex;align-items:center;gap:6px;min-height:44px}
+#pushMsg{flex:1 1 220px}
+#st{color:var(--sub);font-size:14px}
+#uidBox{background:var(--card);border-radius:16px;padding:12px 16px;margin-top:12px}
+#uidBox code{overflow-wrap:anywhere;font-size:14px}
+</style>
+</head><body>
+<section id="login" hidden><div><h1>방송 일정 관리</h1><p style="color:var(--sub)">즈키 구글 계정으로 로그인해 주세요</p><button type="button" id="in">구글로 로그인</button></div></section>
+
+<div class="adm" id="app" hidden>
+<div>
+<div class="top"><h1>일정 편집</h1><span id="who"></span><button type="button" class="ghost" id="out2">로그아웃</button></div>
+<p style="margin:6px 0 12px;color:var(--sub)">미리보기 달력에서 고칠 주를 골라요. 다 고치면 아래 <b>저장</b>을 눌러야 팬 페이지에 반영돼요.</p>
+<form id="f">
+<label><span>제목</span><input type="text" id="title"></label>
+<div><span class="lbl">테마</span><div class="th" id="th"></div></div>
+<div><span class="lbl" id="dlbl">요일별 게임 · 시간</span><div id="days"></div></div>
+<label><span>달력 아래 멘트 (예: 수·금 21:40~ 메이플랜드)</span><textarea id="note2" rows="3"></textarea></label>
+<div><span class="lbl">캐릭터 이미지 (배경 투명 PNG 추천)</span>
+<div class="row"><label class="file">이미지 올리기<input type="file" id="img" accept="image/*"></label><button type="button" class="ghost" id="rm">빼기</button></div></div>
+<label><span>아래 문구</span><input type="text" id="foot2"></label>
+</form>
+<details id="cardbox"><summary>카드 이미지로 저장</summary><img id="out" alt="일정 카드 미리보기">
+<div class="row"><button type="button" id="dl">이미지 저장</button></div>
+<p style="color:var(--sub);font-size:14px">파일 이름은 저장한 시간으로 붙어요.</p></details>
+<div id="uidBox" hidden><p style="margin:0 0 6px">저장 권한이 없어요. 아래 내 UID를 Firestore 규칙의 <b>OWNER_UID</b> 자리에 넣어 주세요.</p><code id="uid"></code> <button type="button" class="ghost" id="cp">복사</button></div>
+</div>
+
+<div class="pv"><div class="pvl">미리보기 — 팬들이 보는 화면</div>
+<div class="view">
+<header><div class="wrap"><div><h1 id="ttl"></h1><p id="range"></p></div><img id="char" alt="방송 캐릭터" hidden>
+<nav class="links" aria-label="채널 링크"><a href="https://cafe.naver.com/findzky">카페</a><a href="https://www.youtube.com/@즈키쿠">유튜브</a><a href="https://chzzk.naver.com/25d498f6a601853e6b1d16d2e7884494">치지직</a></nav></div></header>
+<main class="wrap">
+<aside>
+<div class="cal"><div class="ch"><button type="button" id="pm" aria-label="이전 달">‹</button><h2 id="mt"></h2><button type="button" id="nm" aria-label="다음 달">›</button></div>
+<div class="dw"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+<div id="grid"></div><p id="wlabel"></p><p class="hint">달력에서 주를 누르면 그 주 일정이 보여요</p></div>
+<div class="note" id="note" hidden></div>
+<p id="foot"></p><p id="upd"></p>
+</aside>
+<section id="list"></section>
+</main>
+</div>
+</div>
+
+<div class="bar"><div class="in">
+<button type="button" id="save">저장</button>
+<label class="chk"><input type="checkbox" id="pushOn">알림 보내기</label>
+<input type="text" id="pushMsg" value="이번 주 방송 일정이 업데이트됐어요!" aria-label="알림 멘트" hidden>
+<span id="st" role="status"></span>
+</div></div>
+</div>
+<div id="toast" role="status" hidden></div>
+
+<script type="module">
+import { db, ref, TH, TN, EMPTY, D, render, bindCal, sunOf, key, add, today, wlab, p2, toast, $ } from './common.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getDoc, setDoc, addDoc, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const auth = getAuth();
+const now = today();
+const st = { sel: sunOf(now), vm: new Date(now.getFullYear(), now.getMonth(), 1), label: ' 편집 중' };
+let s = null, dirty = false, pic = null, cv = null;
+const tmp = {};
+const blank = () => D.map(() => ({ off: false, slots: [{ game: '', time: '' }] }));
+// 아직 없는 주는 가장 가까운 지난주 일정을 복사해서 보여줌 (고치기 전엔 저장 안 됨)
+function cur() {
+  const k = key(st.sel); if (s.weeks[k]) return s.weeks[k];
+  const prev = Object.keys(s.weeks).filter(x => x < k).sort().pop();
+  return tmp[k] ??= { days: prev ? structuredClone(s.weeks[prev].days) : blank() };
+}
+function touch() { const k = key(st.sel); if (!s.weeks[k]) s.weeks[k] = cur(); mark(); }
+function mark() { dirty = true; status(); }
+function status(t) { $('st').textContent = t || (dirty ? '저장 안 된 변경이 있어요' : '저장된 상태예요'); }
+const redraw = () => { render(s, { ...st, week: cur() }); renderDays(); draw(); };
+addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
+
+$('in').addEventListener('click', () => signInWithPopup(auth, new GoogleAuthProvider()).catch(() => toast('로그인이 안 됐어요. 다시 눌러 주세요.')));
+$('out2').addEventListener('click', () => signOut(auth));
+onAuthStateChanged(auth, async u => {
+  $('login').hidden = !!u; $('app').hidden = !u;
+  if (!u) return;
+  $('who').textContent = u.email || ''; $('uid').textContent = u.uid;
+  try { s = (await getDoc(ref)).data() || structuredClone(EMPTY); } catch (e) { s = structuredClone(EMPTY); toast('일정을 못 불러왔어요.'); }
+  s.weeks ??= {};
+  $('title').value = s.title || ''; $('foot2').value = s.foot || ''; $('note2').value = s.note || '';
+  document.querySelectorAll('#th input').forEach(r => r.checked = r.value == s.theme);
+  loadPic(); redraw(); status();
+});
+
+bindCal(st, redraw);
+$('th').innerHTML = Object.keys(TH).map(k => `<label title="${TN[k]}"><input type="radio" name="th" value="${k}" aria-label="${TN[k]}"><i style="background:linear-gradient(135deg,${TH[k].bg} 50%,${TH[k].ac} 50%)"></i></label>`).join('');
+
+function renderDays() {
+  const days = cur().days;
+  $('dlbl').textContent = `요일별 게임 · 시간 (${wlab(st.sel)})`;
+  $('days').innerHTML = D.map((d, i) => `<div class="day${days[i].off ? ' off' : ''}" id="r${i}"><div class="dh"><b>${d}</b><label class="off-t"><input type="checkbox" data-i="${i}" data-k="off">휴방</label><button type="button" class="ghost add" data-add="${i}"${days[i].slots.length > 2 ? ' disabled' : ''}>+ 방송 추가</button></div><div class="sl">` +
+    days[i].slots.map((x, j) => `<div class="slot"><input type="text" data-i="${i}" data-j="${j}" data-k="game" placeholder="게임 이름" aria-label="${d}요일 ${j + 1}번째 게임"><input type="text" data-i="${i}" data-j="${j}" data-k="time" placeholder="21:00" aria-label="시간"><button type="button" class="ghost x" data-rm="${i}" data-j="${j}" aria-label="삭제"${days[i].slots.length < 2 ? ' hidden' : ''}>✕</button></div>`).join('') +
+    `</div><input type="text" class="omi" data-i="${i}" data-k="offMsg" placeholder="휴방 멘트 (예: 회사 회식이라 쉬어요)" aria-label="${d}요일 휴방 멘트"></div>`).join('');
+  document.querySelectorAll('#days [data-k]').forEach(el => {
+    const d = days[el.dataset.i], k = el.dataset.k;
+    if (k == 'off') el.checked = d.off; else if (k == 'offMsg') el.value = d.offMsg || ''; else el.value = d.slots[el.dataset.j][k];
+  });
+}
+const live = () => { render(s, { ...st, week: cur() }); clearTimeout(live.tm); live.tm = setTimeout(draw, 200); };
+$('days').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const days = cur().days;
+  if (b.dataset.add) { if (days[b.dataset.add].slots.length < 3) days[b.dataset.add].slots.push({ game: '', time: '' }); }
+  else if (b.dataset.rm) days[b.dataset.rm].slots.splice(b.dataset.j, 1); else return;
+  touch(); renderDays(); live();
+});
+$('f').addEventListener('input', e => {
+  const el = e.target, k = el.dataset.k; if (el.id == 'img') return;
+  if (k == 'off') { cur().days[el.dataset.i].off = el.checked; $('r' + el.dataset.i).classList.toggle('off', el.checked); touch(); }
+  else if (k == 'offMsg') { cur().days[el.dataset.i].offMsg = el.value; touch(); }
+  else if (k) { cur().days[el.dataset.i].slots[el.dataset.j][k] = el.value; touch(); }
+  else { if (el.name == 'th') s.theme = el.value; else if (el.id == 'title') s.title = el.value; else if (el.id == 'foot2') s.foot = el.value; else if (el.id == 'note2') s.note = el.value; mark(); }
+  live();
+});
+$('f').addEventListener('submit', e => e.preventDefault());
+// 이미지는 문서 안에 같이 저장되니까 작게 줄여서 넣음
+$('img').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return; const im = new Image();
+  im.onload = () => { const r = Math.min(1, 400 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * r; c.height = im.height * r; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); s.img = c.toDataURL('image/png'); URL.revokeObjectURL(im.src); mark(); loadPic(); live(); };
+  im.src = URL.createObjectURL(f);
+});
+$('rm').addEventListener('click', () => { s.img = ''; $('img').value = ''; mark(); loadPic(); live(); });
+function loadPic() { pic = null; if (!s.img) return draw(); const im = new Image(); im.onload = () => { pic = im; draw(); }; im.src = s.img; }
+
+$('pushOn').addEventListener('change', e => { $('pushMsg').hidden = !e.target.checked; });
+$('save').addEventListener('click', async () => {
+  const push = $('pushOn').checked && $('pushMsg').value.trim();
+  $('save').disabled = true; status('저장하는 중…');
+  try {
+    await setDoc(ref, { ...s, updatedAt: serverTimestamp() });
+    if (push) await addDoc(collection(db, 'pushes'), { title: s.title, body: push, at: serverTimestamp() });
+    s.updatedAt = (await getDoc(ref)).data().updatedAt;
+    dirty = false; $('pushOn').checked = false; $('pushMsg').hidden = true;
+    status(push ? '저장하고 알림 보냈어요!' : '저장했어요!'); live();
+  } catch (e) {
+    if (e.code == 'permission-denied') { $('uidBox').hidden = false; status('저장 권한이 없어요'); }
+    else status('저장이 안 됐어요. 다시 눌러 주세요.');
+  }
+  $('save').disabled = false;
+});
+$('cp').addEventListener('click', () => navigator.clipboard.writeText($('uid').textContent).then(() => toast('복사했어요')));
+
+// ---- 카드 이미지 ----
+function fit(x, txt, w, size, fam) { do { x.font = `${size}px ${fam}`; size -= 2; } while (x.measureText(txt).width > w && size > 20); }
+async function draw() {
+  if (!s) return;
+  await Promise.all([document.fonts.load('80px Jua'), document.fonts.load('40px "Gowun Dodum"')]).catch(() => {});
+  const days = cur().days, m = st.sel, t = TH[s.theme] || TH.pink;
+  const hs = days.map(d => 104 + (d.off ? 0 : d.slots.length - 1) * 62), H = Math.max(1350, 340 + hs.reduce((a, b) => a + b + 18, 0) + 92);
+  const c = document.createElement('canvas'); c.width = 1080; c.height = H; const x = c.getContext('2d');
+  x.fillStyle = t.bg; x.fillRect(0, 0, 1080, H);
+  x.fillStyle = t.ac; x.globalAlpha = .13; [[70, 90, 150], [1010, H - 70, 220], [620, 40, 60]].forEach(([a, b, r]) => { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); }); x.globalAlpha = 1;
+  const tw = pic ? 680 : 940; x.fillStyle = t.ink; fit(x, s.title, tw, 78, 'Jua'); x.fillText(s.title, 70, 175);
+  const e = add(m, 6), rg = `${wlab(m)} · ${m.getMonth() + 1}월 ${m.getDate()}일 ~ ${e.getMonth() + 1}월 ${e.getDate()}일`;
+  x.fillStyle = t.sub; fit(x, rg, tw, 38, '"Gowun Dodum"'); x.fillText(rg, 74, 240);
+  if (pic) { const r = Math.min(280 / pic.width, 300 / pic.height), w = pic.width * r, h = pic.height * r; x.drawImage(pic, 1045 - w, 25 + (300 - h) / 2, w, h); }
+  let y = 340;
+  days.forEach((d, i) => {
+    const h = hs[i], mid = y + h / 2, dt = add(m, i);
+    x.globalAlpha = d.off ? .55 : 1; x.fillStyle = t.card; x.beginPath(); x.roundRect(60, y, 960, h, 30); x.fill();
+    x.fillStyle = d.off ? t.sub : t.ac; x.beginPath(); x.arc(124, mid, 38, 0, 7); x.fill();
+    x.fillStyle = t.pi; x.font = '40px Jua'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(D[i], 124, mid + 2);
+    x.textAlign = 'left'; x.fillStyle = t.sub; x.font = '30px "Gowun Dodum"'; x.fillText(`${dt.getMonth() + 1}.${dt.getDate()}`, 182, mid + 2);
+    (d.off ? [{ game: '휴방' }] : d.slots).forEach((sl, j) => {
+      const ly = y + 54 + j * 62;
+      if (j) { x.strokeStyle = t.bg; x.lineWidth = 2; x.beginPath(); x.moveTo(290, ly - 31); x.lineTo(990, ly - 31); x.stroke(); }
+      x.fillStyle = d.off ? t.sub : t.ink; const g = sl.game || '미정'; fit(x, g, d.off ? (d.offMsg ? 160 : 600) : 500, 46, 'Jua'); x.fillText(g, 290, ly);
+      if (d.off && d.offMsg) { x.textAlign = 'right'; x.fillStyle = t.sub; fit(x, d.offMsg, 520, 32, '"Gowun Dodum"'); x.fillText(d.offMsg, 990, ly); x.textAlign = 'left'; }
+      if (!d.off && sl.time) { x.textAlign = 'right'; x.fillStyle = t.ac; x.font = '38px Jua'; x.fillText(sl.time, 990, ly); x.textAlign = 'left'; }
+    });
+    x.textBaseline = 'alphabetic'; x.globalAlpha = 1; y += h + 18;
+  });
+  x.fillStyle = t.sub; x.font = '34px "Gowun Dodum"'; x.textAlign = 'center'; x.fillText(s.foot || '', 540, H - 40);
+  cv = c; $('out').src = c.toDataURL('image/png');
+}
+$('dl').addEventListener('click', () => {
+  if (!cv) return; const n = new Date();
+  cv.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b);
+    a.download = `방송일정_${n.getFullYear()}${p2(n.getMonth() + 1)}${p2(n.getDate())}_${p2(n.getHours())}${p2(n.getMinutes())}.png`;
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }, 'image/png');
+});
+</script>
+</body></html>

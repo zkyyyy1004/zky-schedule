@@ -1,0 +1,87 @@
+// 팬 페이지(index.html)와 관리 페이지(admin.html)가 같이 쓰는 코드
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getFirestore, doc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+export const cfg = {
+  apiKey: 'AIzaSyC_v_0BlFc-GYdfrh6l90_zsqqsv3eDMr0',
+  authDomain: 'zky-schedule.firebaseapp.com',
+  projectId: 'zky-schedule',
+  storageBucket: 'zky-schedule.firebasestorage.app',
+  messagingSenderId: '265201295298',
+  appId: '1:265201295298:web:40484d329577017ec1c05b'
+};
+// Firebase 콘솔 > 프로젝트 설정 > 클라우드 메시징 > 웹 푸시 인증서 > 키 쌍. 비어 있으면 알림 버튼이 안 보여요.
+export const VAPID = '';
+
+export const app = initializeApp(cfg);
+export const db = getFirestore(app);
+export const ref = doc(db, 'site', 'main');
+
+export const D = ['일', '월', '화', '수', '목', '금', '토'];
+export const TH = {
+  pink: { bg: '#ffd6e4', card: '#ffffff', ac: '#ff5c8a', pi: '#ffffff', ink: '#3a1f2b', sub: '#a0607a' },
+  night: { bg: '#1d1b3a', card: '#2c2954', ac: '#ffd166', pi: '#1d1b3a', ink: '#ffffff', sub: '#b9b4e8' },
+  mint: { bg: '#d4f4ec', card: '#ffffff', ac: '#1fa58a', pi: '#ffffff', ink: '#143a33', sub: '#4f8a7d' },
+  lav: { bg: '#e6dcff', card: '#ffffff', ac: '#7a5cff', pi: '#ffffff', ink: '#2b2150', sub: '#7464a8' },
+  sky: { bg: '#cfe9ff', card: '#ffffff', ac: '#2f8cff', pi: '#ffffff', ink: '#14304f', sub: '#5b7fa6' },
+  lemon: { bg: '#fff3b0', card: '#ffffff', ac: '#ff9f1c', pi: '#ffffff', ink: '#4a3510', sub: '#a07a2c' },
+  peach: { bg: '#ffe0cc', card: '#fffaf6', ac: '#ff7b54', pi: '#ffffff', ink: '#4a2416', sub: '#b06a4e' },
+  cherry: { bg: '#ffe3e6', card: '#ffffff', ac: '#d7263d', pi: '#ffffff', ink: '#3d0b14', sub: '#a5505e' },
+  choco: { bg: '#3b2620', card: '#55372e', ac: '#ffb5c8', pi: '#3b2620', ink: '#fff3ea', sub: '#d9b8a8' },
+  mono: { bg: '#111111', card: '#222222', ac: '#ffffff', pi: '#111111', ink: '#ffffff', sub: '#9a9a9a' },
+  grape: { bg: '#4b1d6b', card: '#5f2c85', ac: '#ff8ad8', pi: '#4b1d6b', ink: '#ffffff', sub: '#d6b6f0' },
+  matcha: { bg: '#e3efd0', card: '#ffffff', ac: '#5e8c31', pi: '#ffffff', ink: '#24361a', sub: '#6f8a5a' }
+};
+export const TN = { pink: '핑크', night: '밤하늘', mint: '민트', lav: '라벤더', sky: '하늘', lemon: '레몬', peach: '복숭아', cherry: '체리', choco: '초코', mono: '블랙', grape: '포도', matcha: '말차' };
+export const EMPTY = { title: '즈키쿠 주간 방송 일정', theme: 'pink', foot: '유튜브 · 치지직 @즈키쿠', note: '', img: '', weeks: {} };
+
+export const $ = id => document.getElementById(id);
+export const p2 = n => String(n).padStart(2, '0');
+export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+export const key = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+export const add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+export const sunOf = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return add(x, -x.getDay()); };
+export const pk = k => { const [a, b, c] = k.split('-'); return new Date(+a, b - 1, +c); };
+// 그 주 목요일이 속한 달 기준 몇 주차
+export const wlab = sun => { const th = add(sun, 4); return `${th.getMonth() + 1}월 ${Math.floor((th.getDate() - 1) / 7) + 1}주차`; };
+export const today = () => { const t = new Date(); t.setHours(0, 0, 0, 0); return t; };
+export const fmtTime = ts => { const d = ts?.toDate?.(); return d ? `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}` : ''; };
+
+// st = { sel: 고른 주 일요일, vm: 달력에 보이는 달 1일, week: 그 주 데이터 또는 undefined, label: 달력 아래 붙일 말 }
+export function render(s, st) {
+  const t = TH[s.theme] || TH.pink, root = document.documentElement, now = today();
+  for (const k in t) root.style.setProperty('--' + k, t[k]);
+  root.style.colorScheme = ['night', 'choco', 'mono', 'grape'].includes(s.theme) ? 'dark' : 'light';
+  $('ttl').textContent = s.title;
+  const e = add(st.sel, 6);
+  $('range').textContent = `${wlab(st.sel)} · ${st.sel.getMonth() + 1}.${st.sel.getDate()} ~ ${e.getMonth() + 1}.${e.getDate()}`;
+  $('char').hidden = !s.img; if (s.img) $('char').src = s.img;
+  $('foot').textContent = s.foot || '';
+  $('note').textContent = s.note || ''; $('note').hidden = !s.note;
+  $('upd').textContent = s.updatedAt ? '마지막 업데이트 ' + fmtTime(s.updatedAt) : '';
+  const w = st.week;
+  $('list').innerHTML = !w ? '<div class="empty">이 주 일정은 아직 준비 중이에요</div>' : w.days.map((d, i) => {
+    const dt = add(st.sel, i);
+    return `<div class="d${d.off ? ' off' : ''}${+dt == +now ? ' today' : ''}"><div class="pill">${D[i]}<small>${dt.getMonth() + 1}.${dt.getDate()}</small></div><div>` +
+      (d.off ? `<div class="g">휴방</div>${d.offMsg ? `<div class="om">${esc(d.offMsg)}</div>` : ''}`
+        : d.slots.map(x => `<div class="g">${esc(x.game || '미정')}${x.time ? `<span>${esc(x.time)}</span>` : ''}</div>`).join('')) + '</div></div>';
+  }).join('');
+  $('mt').textContent = `${st.vm.getFullYear()}년 ${st.vm.getMonth() + 1}월`;
+  const nx = new Date(st.vm.getFullYear(), st.vm.getMonth() + 1, 1); let h = '';
+  for (let w = sunOf(st.vm); w < nx; w = add(w, 7)) h += `<button type="button" class="wk${+w == +st.sel ? ' sel' : ''}${s.weeks?.[key(w)] ? ' has' : ''}" data-k="${key(w)}" aria-label="${wlab(w)}" aria-pressed="${+w == +st.sel}">` +
+    D.map((_, i) => { const d = add(w, i); return `<span class="${d.getMonth() != st.vm.getMonth() ? 'o' : ''}${+d == +now ? ' t' : ''}">${d.getDate()}</span>`; }).join('') + '</button>';
+  $('grid').innerHTML = h;
+  $('wlabel').textContent = wlab(st.sel) + (st.label || '');
+}
+
+// 달력 클릭·이전/다음 달 버튼 연결. st를 직접 바꾸고 redraw() 호출
+export function bindCal(st, redraw) {
+  $('grid').addEventListener('click', e => { const b = e.target.closest('.wk'); if (b) { st.sel = pk(b.dataset.k); redraw(); } });
+  $('pm').addEventListener('click', () => { st.vm = new Date(st.vm.getFullYear(), st.vm.getMonth() - 1, 1); redraw(); });
+  $('nm').addEventListener('click', () => { st.vm = new Date(st.vm.getFullYear(), st.vm.getMonth() + 1, 1); redraw(); });
+}
+
+export function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast.tm); toast.tm = setTimeout(() => { t.hidden = true; }, 4000);
+}
