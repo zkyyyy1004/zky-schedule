@@ -65,7 +65,7 @@ const ios = /iP(hone|ad|od)/.test(navigator.userAgent);
   $('instX').addEventListener('click', () => { $('install').hidden = true; try { localStorage.setItem('zkyInstallX', '1'); } catch (e) {} });
   if (matchMedia('(pointer: coarse)').matches) {
     if (inApp) show(ios ? '오른쪽 아래 ⋯ → Safari로 열기 후 추가할 수 있어요' : '오른쪽 위 ⋮ → 다른 브라우저(크롬)로 열기 후 추가할 수 있어요');
-    else if (ios) show('아래 공유 버튼 → "홈 화면에 추가"를 눌러주세요');
+    else if (ios) show('아래 공유 버튼 → 더보기 → "홈 화면에 추가"를 눌러주세요');
     else setTimeout(() => { if (!deferred) show('오른쪽 위 ⋮ 메뉴 → "홈 화면에 추가"를 눌러주세요'); }, 3000);
   }
 }
@@ -90,7 +90,7 @@ if (VAPID && reg) {
     });
   } else if (ios && !standalone) {
     $('pushHint').hidden = false;
-    $('pushHint').textContent = '아이폰은 공유 버튼 → 홈 화면에 추가 후 열면 알림을 받을 수 있어요';
+    $('pushHint').textContent = '아이폰은 공유 버튼 → 더보기 → 홈 화면에 추가 후 열면 알림을 받을 수 있어요';
   }
 }
 </script>
