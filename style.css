@@ -30,11 +30,17 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2
 .d.off{opacity:.55}.d.today{box-shadow:0 0 0 3px var(--ac)}
 .pill{width:56px;height:56px;border-radius:50%;background:var(--ac);color:var(--pi);display:flex;flex-direction:column;align-items:center;justify-content:center;font:24px/1 Jua,sans-serif}
 .pill small{font:12px/1.3 "Gowun Dodum",sans-serif}
+.d.sun .pill{background:var(--sun)}.d.sat .pill{background:var(--sat)}
 .d.off .pill{background:var(--sub)}
 .g{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font:23px/1.25 Jua,sans-serif;overflow-wrap:anywhere}
 .g+.g{border-top:2px solid var(--bg);margin-top:8px;padding-top:8px}
 .g span{color:var(--ac);font-size:20px;flex:none}
 .om{color:var(--sub);font-size:16px;margin-top:2px;overflow-wrap:anywhere}
+#todayBox{background:var(--ac);color:var(--pi);border-radius:26px;padding:20px 24px;margin-bottom:16px}
+.tl{font-size:15px;opacity:.85}
+.tg{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font:clamp(28px,5cqi,40px)/1.2 Jua,sans-serif;overflow-wrap:anywhere;margin-top:6px}
+.tg span{font-size:.75em;flex:none}
+.tm{font-size:17px;margin-top:4px;opacity:.9}
 .empty{background:var(--card);border-radius:22px;padding:48px 20px;text-align:center;color:var(--sub);font-size:18px}
 .cal{background:var(--card);border-radius:22px;padding:16px}
 .ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
@@ -42,6 +48,7 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2
 .ch button{width:44px;padding:0;background:transparent;color:var(--ink);font-size:24px}
 .dw,.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
 .dw{font-size:13px;color:var(--sub);padding-block:4px}
+.dw span:first-child,.wk:not(.sel) span:first-child{color:var(--sun)}.dw span:last-child,.wk:not(.sel) span:last-child{color:var(--sat)}
 .wk{width:100%;min-height:42px;padding:0;margin-top:3px;background:transparent;color:var(--ink);border-radius:14px;align-items:center}
 .wk.has{background:color-mix(in srgb,var(--ac) 13%,transparent)}
 .wk.sel{background:var(--ac);color:var(--pi)}

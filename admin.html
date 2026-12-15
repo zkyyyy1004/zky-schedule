@@ -36,7 +36,13 @@ details{background:var(--card);border-radius:22px;padding:14px 18px;margin-top:1
 summary{cursor:pointer;font:20px Jua,sans-serif;min-height:32px}
 #out{width:100%;max-width:420px;display:block;border-radius:16px;margin:12px 0}
 .pv{border-radius:22px;outline:2px dashed color-mix(in srgb,var(--sub) 45%,transparent);background:var(--bg)}
-.pvl{font-size:13px;color:var(--sub);padding:10px 16px 0}
+.pvl{font-size:13px;color:var(--sub);padding:10px 12px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.seg{display:flex;gap:4px;background:var(--card);border-radius:12px;padding:3px}
+.seg button{min-height:36px;padding:0 14px;background:transparent;color:var(--sub)}
+.seg button[aria-pressed=true]{background:var(--ac);color:var(--pi)}
+.frame{padding:12px;display:flex;justify-content:center;overflow:hidden}
+.frame .view{flex:none;background:var(--bg);border-radius:20px;box-shadow:0 0 0 1px #0002}
+.frame.phone .view{border:8px solid #1b1b1b;border-radius:38px;min-height:700px}
 .bar{position:fixed;inset-inline:0;bottom:0;background:var(--card);box-shadow:0 -4px 20px #0002;padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:5}
 .bar .in{max-width:1500px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .chk{display:flex;align-items:center;gap:6px;min-height:44px}
@@ -67,8 +73,8 @@ summary{cursor:pointer;font:20px Jua,sans-serif;min-height:32px}
 <div id="uidBox" hidden><p style="margin:0 0 6px">저장 권한이 없어요. 아래 내 UID를 Firestore 규칙의 <b>OWNER_UID</b> 자리에 넣어 주세요.</p><code id="uid"></code> <button type="button" class="ghost" id="cp">복사</button></div>
 </div>
 
-<div class="pv"><div class="pvl">미리보기 — 팬들이 보는 화면</div>
-<div class="view">
+<div class="pv"><div class="pvl"><span>미리보기 — 쿠식이들이 보는 화면</span><span class="seg" id="seg"><button type="button" data-m="phone" aria-pressed="true">폰</button><button type="button" data-m="pc" aria-pressed="false">PC</button></span></div>
+<div class="frame" id="frame"><div class="view">
 <header><div class="wrap"><div><h1 id="ttl"></h1><p id="range"></p></div><img id="char" alt="방송 캐릭터" hidden>
 <nav class="links" aria-label="채널 링크"><a href="https://cafe.naver.com/findzky">카페</a><a href="https://www.youtube.com/@즈키쿠">유튜브</a><a href="https://chzzk.naver.com/25d498f6a601853e6b1d16d2e7884494">치지직</a></nav></div></header>
 <main class="wrap">
@@ -79,9 +85,9 @@ summary{cursor:pointer;font:20px Jua,sans-serif;min-height:32px}
 <div class="note" id="note" hidden></div>
 <p id="foot"></p><p id="upd"></p>
 </aside>
-<section id="list"></section>
+<section><div id="todayBox"></div><div id="list"></div></section>
 </main>
-</div>
+</div></div>
 </div>
 
 <div class="bar"><div class="in">
@@ -113,7 +119,9 @@ function cur() {
 function touch() { const k = key(st.sel); if (!s.weeks[k]) s.weeks[k] = cur(); mark(); }
 function mark() { dirty = true; status(); }
 function status(t) { $('st').textContent = t || (dirty ? '저장 안 된 변경이 있어요' : '저장된 상태예요'); }
-const redraw = () => { render(s, { ...st, week: cur() }); renderDays(); draw(); };
+// 고르고 있는 주가 이번 주면 '오늘' 칸도 고치는 중인 내용으로
+const rs = () => render(s, { ...st, week: cur(), ...(key(st.sel) == key(sunOf(now)) ? { todayDay: cur().days[now.getDay()] } : {}) });
+const redraw = () => { rs(); renderDays(); draw(); };
 addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
 
 $('in').addEventListener('click', () => signInWithPopup(auth, new GoogleAuthProvider()).catch(() => toast('로그인이 안 됐어요. 다시 눌러 주세요.')));
@@ -143,7 +151,7 @@ function renderDays() {
     if (k == 'off') el.checked = d.off; else if (k == 'offMsg') el.value = d.offMsg || ''; else el.value = d.slots[el.dataset.j][k];
   });
 }
-const live = () => { render(s, { ...st, week: cur() }); clearTimeout(live.tm); live.tm = setTimeout(draw, 200); };
+const live = () => { rs(); clearTimeout(live.tm); live.tm = setTimeout(draw, 200); };
 $('days').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const days = cur().days;
   if (b.dataset.add) { if (days[b.dataset.add].slots.length < 3) days[b.dataset.add].slots.push({ game: '', time: '' }); }
@@ -184,6 +192,11 @@ $('save').addEventListener('click', async () => {
   }
   $('save').disabled = false;
 });
+// 미리보기: 폰(390px) / PC(1100px) 화면 크기로 그리고 칸에 맞게 축소
+let pm = 'phone';
+function fitPv() { const v = document.querySelector('.view'), f = $('frame'), W = pm == 'phone' ? 390 : 1100; f.className = 'frame ' + pm; v.style.width = W + 'px'; v.style.zoom = Math.min(1, (f.clientWidth - 24) / (W + (pm == 'phone' ? 16 : 0))); }
+$('seg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pm = b.dataset.m; document.querySelectorAll('#seg button').forEach(x => x.setAttribute('aria-pressed', x == b)); fitPv(); });
+new ResizeObserver(fitPv).observe($('frame'));
 $('cp').addEventListener('click', () => navigator.clipboard.writeText($('uid').textContent).then(() => toast('복사했어요')));
 
 // ---- 카드 이미지 ----
@@ -204,7 +217,8 @@ async function draw() {
   days.forEach((d, i) => {
     const h = hs[i], mid = y + h / 2, dt = add(m, i);
     x.globalAlpha = d.off ? .55 : 1; x.fillStyle = t.card; x.beginPath(); x.roundRect(60, y, 960, h, 30); x.fill();
-    x.fillStyle = d.off ? t.sub : t.ac; x.beginPath(); x.arc(124, mid, 38, 0, 7); x.fill();
+    const dk = ['night', 'choco', 'mono', 'grape'].includes(s.theme);
+    x.fillStyle = d.off ? t.sub : i == 0 ? (dk ? '#ff8f8f' : '#e5484d') : i == 6 ? (dk ? '#8fb6ff' : '#3b7cf0') : t.ac; x.beginPath(); x.arc(124, mid, 38, 0, 7); x.fill();
     x.fillStyle = t.pi; x.font = '40px Jua'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(D[i], 124, mid + 2);
     x.textAlign = 'left'; x.fillStyle = t.sub; x.font = '30px "Gowun Dodum"'; x.fillText(`${dt.getMonth() + 1}.${dt.getDate()}`, 182, mid + 2);
     (d.off ? [{ game: '휴방' }] : d.slots).forEach((sl, j) => {

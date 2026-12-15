@@ -1,8 +1,8 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // 관리 페이지에 로그인했을 때 저장이 막히면 화면에 나오는 UID를 아래에 넣기
-    function owner() { return request.auth != null && request.auth.uid == 'OWNER_UID'; }
+    // 즈키 구글 계정만 저장 가능
+    function owner() { return request.auth != null && request.auth.uid == 'HYZsXHMyslTn6S9v0txYMpaHJlK2'; }
 
     match /site/main { allow read: if true; allow write: if owner(); }
     // 팬이 '알림 받기'를 누르면 자기 기기 토큰만 등록 가능
