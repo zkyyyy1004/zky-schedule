@@ -26,10 +26,17 @@ header h1{font-size:clamp(32px,6cqi,52px);line-height:1.05;margin:0}
 .links a:hover{background:var(--ac);color:var(--pi)}
 main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px;padding-block:14px 36px;align-items:start}
 .hero{display:none}
+.wnav{display:none;gap:10px}.wnav button{flex:1;background:var(--card)}
 .d,.cal,.note,.empty{box-shadow:0 4px 16px #0000000d}
 .links.bot{display:none}
 /* 폰: 오늘 일정 → 이번 주 → 달력 → 채널 링크 순서 */
-@container (max-width:720px){main.wrap{grid-template-columns:minmax(0,1fr)}main.wrap>section{order:-1}.links.top{display:none}.links.bot{display:flex;flex-direction:row;margin:16px 0 0}.links a{flex:1;padding:0 8px}}
+@container (max-width:720px){.cal{display:none}.wnav{display:flex}
+  /* 오늘 + 이번 주가 한 화면에 들어오게 줄임 */
+  header{padding-top:max(16px,env(safe-area-inset-top))}header h1{font-size:28px}#range{font-size:15px;margin-top:4px}
+  #todayBox{padding:14px 18px;margin-bottom:12px}.tg{font-size:26px;margin-top:2px}
+  #list .d{padding:8px 14px;margin-bottom:7px;gap:12px;grid-template-columns:44px minmax(0,1fr)}.pill{width:44px;height:44px;font-size:19px}.pill small{font-size:10px}
+  #list .g{font-size:19px}#list .g span{font-size:17px}.g+.g{margin-top:5px;padding-top:5px}#list .om{font-size:14px}
+  main.wrap{grid-template-columns:minmax(0,1fr);padding-top:8px;gap:12px}main.wrap>section{order:-1}.links.top{display:none}.links.bot{display:flex;flex-direction:row;margin:16px 0 0}.links a{flex:1;padding:0 8px}}
 .d{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:center;background:var(--card);border-radius:22px;padding:14px 18px;margin-bottom:10px}
 .d{position:relative}.d.off{opacity:.55}.d.today{box-shadow:0 0 0 3px var(--ac);background:color-mix(in srgb,var(--ac) 9%,var(--card));opacity:1}
 .now{position:absolute;top:-10px;left:16px;background:var(--ac);color:var(--pi);font:13px/1.6 Jua,sans-serif;font-style:normal;padding:0 10px;border-radius:999px}
@@ -70,7 +77,7 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2
 .push-hint{font-size:13px;color:var(--sub);text-align:center;margin:8px 0 0}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font:18px Jua,sans-serif;box-shadow:0 6px 24px #0004;z-index:9;max-width:calc(100% - 32px);text-align:center}
 
-/* PC: 앱처럼 한 화면 — 왼쪽 오늘·달력, 오른쪽 일주일 7칸 */
+/* PC: 앱처럼 한 화면 — 왼쪽 달력, 오른쪽 위 일주일 7칸, 그 아래 오늘 상세 */
 @container (min-width:721px){
   header{padding-top:20px}
   header .wrap{background:var(--card);border-radius:24px;padding:14px 22px;box-shadow:0 6px 20px #0000000f}
@@ -79,17 +86,19 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2
   #char{width:64px}
   .links.top{flex-direction:row}
   .links a{background:var(--bg);min-height:40px;padding:0 18px;font-size:16px}
-  main.wrap{grid-template-columns:300px minmax(0,1fr);grid-template-areas:"today week" "side week";grid-template-rows:auto 1fr;gap:16px;padding-block:16px 24px}
+  main.wrap{grid-template-columns:300px minmax(0,1fr);grid-template-areas:"side week" "side today";grid-template-rows:auto 1fr;gap:16px;padding-block:16px 24px}
   main.wrap>section{display:contents}
-  #todayBox{grid-area:today;margin:0;padding:14px 16px 18px}
-  .hero{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 45%;border-radius:18px;margin-bottom:12px}
-  .tg{font-size:28px}
   aside{grid-area:side}
   #list{grid-area:week;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
-  #list .empty{grid-column:1/-1;align-self:start}
   #list .d{margin:0;grid-template-columns:minmax(0,1fr);align-content:start;justify-items:center;text-align:center;padding:22px 8px 16px;gap:14px}
   #list .g{flex-direction:column;align-items:center;gap:2px;font-size:clamp(15px,1.75cqi,19px);width:100%;word-break:keep-all}
   #list .g span{font-size:16px}
   #list .om{font-size:14px}
   .now{left:50%;transform:translateX(-50%)}
+  #todayBox{grid-area:today;margin:0;align-self:start;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center;padding:18px 28px 18px 18px}
+  .hero{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:18px}
+  .tl{font-size:18px}
+  .tg{font-size:clamp(28px,3.6cqi,46px);flex-direction:column;gap:0;margin-top:10px}
+  .tg span{font-size:.7em}
+  .tm{font-size:20px}
 }

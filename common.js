@@ -63,9 +63,10 @@ export function render(s, st) {
   $('upd').textContent = s.updatedAt ? '마지막 업데이트 ' + fmtTime(s.updatedAt) : '';
   // 오늘 일정 크게
   const td = 'todayDay' in st ? st.todayDay : s.weeks?.[key(sunOf(now))]?.days?.[now.getDay()];
-  $('todayBox').innerHTML = `<img class="hero" src="icons/hero.jpg" alt=""><div class="tl">오늘 · ${now.getMonth() + 1}월 ${now.getDate()}일 (${D[now.getDay()]})</div>` +
+  // 휴방인 날은 rest.jpg, 그 외엔 on.jpg
+  $('todayBox').innerHTML = `<img class="hero" src="icons/${td?.off ? 'rest' : 'on'}.jpg" alt=""><div class="tb"><div class="tl">오늘 · ${now.getMonth() + 1}월 ${now.getDate()}일 (${D[now.getDay()]})</div>` +
     (!td ? '<div class="tg">오늘 일정은 아직 없어요</div>' : td.off ? `<div class="tg">오늘은 휴방이에요</div>${td.offMsg ? `<div class="tm">${esc(td.offMsg)}</div>` : ''}`
-      : td.slots.map(x => `<div class="tg">${esc(x.game || '미정')}${x.time ? `<span>${esc(x.time)}</span>` : ''}</div>`).join(''));
+      : td.slots.map(x => `<div class="tg">${esc(x.game || '미정')}${x.time ? `<span>${esc(x.time)}</span>` : ''}</div>`).join('')) + '</div>';
   // 일정이 없는 주도 7칸은 그대로 보여줌
   const w = st.week || { days: D.map(() => ({ empty: true })) };
   $('list').innerHTML = w.days.map((d, i) => {
@@ -85,6 +86,9 @@ export function render(s, st) {
 // 달력 클릭·이전/다음 달 버튼 연결. st를 직접 바꾸고 redraw() 호출
 export function bindCal(st, redraw) {
   $('grid').addEventListener('click', e => { const b = e.target.closest('.wk'); if (b) { st.sel = pk(b.dataset.k); redraw(); } });
+  // 폰(달력 없음): 지난주/다음주
+  const go = n => { st.sel = add(st.sel, n); st.vm = new Date(st.sel.getFullYear(), st.sel.getMonth(), 1); redraw(); };
+  $('pw').addEventListener('click', () => go(-7)); $('nw').addEventListener('click', () => go(7));
   $('pm').addEventListener('click', () => { st.vm = new Date(st.vm.getFullYear(), st.vm.getMonth() - 1, 1); redraw(); });
   $('nm').addEventListener('click', () => { st.vm = new Date(st.vm.getFullYear(), st.vm.getMonth() + 1, 1); redraw(); });
 }
