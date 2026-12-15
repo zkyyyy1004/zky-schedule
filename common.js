@@ -51,6 +51,9 @@ export const wlab = sun => { const th = add(sun, 4); return `${th.getMonth() + 1
 export const today = () => { const t = new Date(); t.setHours(0, 0, 0, 0); return t; };
 export const fmtTime = ts => { const d = ts?.toDate?.(); return d ? `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}` : ''; };
 
+// 실제로 방송(게임 이름)이 잡힌 날인지
+const hasShow = d => !!d && !d.empty && !d.off && !!d.slots?.some(x => x.game);
+
 // 하루 카드: 그림(휴방 rest / 콘텐츠 종류 radio 심야라디오·horror·maple / 일정 없음 think / 그 외 on) + 날짜 + 일정
 function dayCard(d, dt) {
   const isT = +dt == +today();
@@ -89,7 +92,7 @@ export function render(s, st) {
   }).join('');
   // 폰: 요일 탭
   $('chips').innerHTML = w.days.map((d, i) => {
-    const dt = add(st.sel, i), dot = d.empty ? '' : d.off ? 'off' : 'on';
+    const dt = add(st.sel, i), dot = hasShow(d) ? 'on' : 'off'; // 게임 이름 있는 날만 핑크, 휴방·미정은 회색
     return `<button type="button" class="chip${i == di ? ' sel' : ''}${+dt == +now ? ' tdy' : ''}${i == 0 ? ' sun' : i == 6 ? ' sat' : ''}" data-d="${i}" aria-pressed="${i == di}"><span class="cd">${D[i]}</span><b>${dt.getDate()}</b><i class="dot ${dot}"></i></button>`;
   }).join('');
   // 고른 날 상세 (PC는 큰 카드, 폰은 요일 탭 아래)
@@ -99,7 +102,7 @@ export function render(s, st) {
   $('mt').textContent = `${st.vm.getFullYear()}년 ${st.vm.getMonth() + 1}월`;
   const nx = new Date(st.vm.getFullYear(), st.vm.getMonth() + 1, 1); let h = '';
   for (let w = sunOf(st.vm); w < nx; w = add(w, 7)) h += `<button type="button" class="wk${+w == +st.sel ? ' sel' : ''}${s.weeks?.[key(w)] ? ' has' : ''}" data-k="${key(w)}" aria-label="${wlab(w)}" aria-pressed="${+w == +st.sel}">` +
-    D.map((_, i) => { const d = add(w, i), on = s.weeks?.[key(w)]?.days?.[i]; return `<span class="${d.getMonth() != st.vm.getMonth() ? 'o' : ''}${+d == +now ? ' t' : ''}${on && !on.off ? ' on' : ''}">${d.getDate()}</span>`; }).join('') + '</button>';
+    D.map((_, i) => { const d = add(w, i), on = s.weeks?.[key(w)]?.days?.[i]; return `<span class="${d.getMonth() != st.vm.getMonth() ? 'o' : ''}${+d == +now ? ' t' : ''}${hasShow(on) ? ' on' : ''}">${d.getDate()}</span>`; }).join('') + '</button>';
   $('grid').innerHTML = h;
   $('wlabel').textContent = wlab(st.sel) + (st.label || '');
 }
