@@ -36,7 +36,7 @@ export const TN = { pink: '핑크', night: '밤하늘', mint: '민트', lav: '�
 // 방송 후 다시보기 링크 버튼 (https 링크만)
 const vod = x => !/^https:\/\//.test(x.link || '') ? '' :
   `<a class="vod" href="${esc(x.link)}" target="_blank" rel="noopener">▶ <span class="vp">${/youtu/.test(x.link) ? '유튜브 ' : /chzzk/.test(x.link) ? '치지직 ' : ''}</span>다시보기</a>`;
-export const KN = { radio: '심야빵떡', horror: '공포게임', maple: '메이플랜드' };
+export const KN = { radio: '심야라디오', horror: '공포게임', maple: '메이플랜드' };
 export const EMPTY = { title: '즈키쿠 주간 방송 일정', theme: 'pink', foot: '유튜브 · 치지직 @즈키쿠', note: '', img: '', weeks: {} };
 
 export const $ = id => document.getElementById(id);
@@ -51,14 +51,14 @@ export const wlab = sun => { const th = add(sun, 4); return `${th.getMonth() + 1
 export const today = () => { const t = new Date(); t.setHours(0, 0, 0, 0); return t; };
 export const fmtTime = ts => { const d = ts?.toDate?.(); return d ? `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}` : ''; };
 
-// 하루 카드: 그림(휴방 rest / 콘텐츠 종류 radio·horror·maple / 일정 없음 think / 그 외 on) + 날짜 + 일정
+// 하루 카드: 그림(휴방 rest / 콘텐츠 종류 radio 심야라디오·horror·maple / 일정 없음 think / 그 외 on) + 날짜 + 일정
 function dayCard(d, dt) {
   const isT = +dt == +today();
   const none = !d || d.empty || (!d.off && !d.slots?.some(x => x.game)); // 게임 이름이 하나도 없으면 일정 없음
   const pic = none ? 'think' : d.off ? 'rest' : d.slots.find(x => x.kind)?.kind || 'on';
   return `<img class="hero" src="icons/${pic}.jpg?v=4" alt=""><div class="tb"><div class="tl">${isT ? '오늘 · ' : ''}${dt.getMonth() + 1}월 ${dt.getDate()}일 (${D[dt.getDay()]})</div>` +
     (none ? `<div class="tg sm">${isT ? '오늘 ' : ''}일정은 아직 없어요</div>` : d.off ? `<div class="tg">${isT ? '오늘은 ' : ''}휴방이에요</div>${d.offMsg ? `<div class="tm">${esc(d.offMsg)}</div>` : ''}`
-      : d.slots.map(x => `<div class="tg"><em>${esc(x.game || '미정')}${KN[x.kind] ? `<small class="kd">${KN[x.kind]}</small>` : ''}</em>${x.time ? `<span>${esc(x.time)}</span>` : ''}</div>${vod(x)}`).join('')) + '</div>';
+      : d.slots.map(x => `<div class="tg"><em>${esc(x.game || '미정')}${KN[x.kind] && !(x.game || '').includes(KN[x.kind]) ? `<small class="kd">${KN[x.kind]}</small>` : ''}</em>${x.time ? `<span>${esc(x.time)}</span>` : ''}</div>${vod(x)}`).join('')) + '</div>';
 }
 
 // st = { sel: 고른 주 일요일, vm: 달력에 보이는 달 1일, week: 그 주 데이터 또는 undefined, label: 달력 아래 붙일 말 }
