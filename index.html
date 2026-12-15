@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="방송 일정">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head><body>
 <div class="view">
 <header><div class="wrap"><div><h1 id="ttl">즈키쿠 주간 방송 일정</h1><p id="range"></p></div><img id="char" alt="방송 캐릭터" hidden>
@@ -32,7 +32,7 @@
 <div id="toast" role="status" hidden></div>
 
 <script type="module">
-import { db, ref, VAPID, render, bindCal, sunOf, key, today, toast, $ } from './common.js?v=5';
+import { db, ref, VAPID, render, bindCal, sunOf, key, today, toast, $ } from './common.js?v=6';
 import { onSnapshot, doc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const now = today();

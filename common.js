@@ -63,7 +63,7 @@ export function render(s, st) {
   $('upd').textContent = s.updatedAt ? '마지막 업데이트 ' + fmtTime(s.updatedAt) : '';
   // 오늘 일정 크게
   const td = 'todayDay' in st ? st.todayDay : s.weeks?.[key(sunOf(now))]?.days?.[now.getDay()];
-  $('todayBox').innerHTML = `<div class="tl">오늘 · ${now.getMonth() + 1}월 ${now.getDate()}일 (${D[now.getDay()]})</div>` +
+  $('todayBox').innerHTML = `<img class="hero" src="icons/hero.jpg" alt=""><div class="tl">오늘 · ${now.getMonth() + 1}월 ${now.getDate()}일 (${D[now.getDay()]})</div>` +
     (!td ? '<div class="tg">오늘 일정은 아직 없어요</div>' : td.off ? `<div class="tg">오늘은 휴방이에요</div>${td.offMsg ? `<div class="tm">${esc(td.offMsg)}</div>` : ''}`
       : td.slots.map(x => `<div class="tg">${esc(x.game || '미정')}${x.time ? `<span>${esc(x.time)}</span>` : ''}</div>`).join(''));
   const w = st.week;
