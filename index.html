@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="쿠즈키">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dongle:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="style.css?v=27">
 </head><body>
 <div class="view">
 <header><div class="wrap"><img class="appi" src="icons/icon-192.png?v=2" alt=""><div><h1 id="ttl">즈키쿠 주간 방송 일정</h1><p id="range"></p></div><img id="char" alt="방송 캐릭터" hidden>
@@ -30,10 +30,10 @@
 </main>
 </div>
 <div id="toast" role="status" hidden></div>
-<div id="install" hidden><img src="icons/icon-192.png?v=2" alt=""><p><b>홈 화면에 추가하기</b><span id="instMsg"></span></p><button type="button" id="instBtn" hidden>추가</button><button type="button" class="x" id="instX" aria-label="닫기">✕</button></div>
+<div id="install" hidden><img src="icons/icon-192.png?v=2" alt=""><p><b>홈 화면에 추가하기</b><span id="instMsg"></span></p><button type="button" id="instBtn" hidden>추가</button><a id="instOpen" class="iopen" hidden></a><button type="button" class="x" id="instX" aria-label="닫기">✕</button></div>
 
 <script type="module">
-import { db, ref, VAPID, render, bindCal, sunOf, key, today, toast, $ } from './common.js?v=26';
+import { db, ref, VAPID, render, bindCal, sunOf, key, today, toast, $ } from './common.js?v=27';
 import { onSnapshot, doc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const now = today();
@@ -55,19 +55,28 @@ onSnapshot(ref, snap => {
 // 홈 화면 앱 + 알림
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 const ios = /iP(hone|ad|od)/.test(navigator.userAgent);
-// 폰에서 처음 열면 '홈 화면에 추가' 안내 (닫으면 다시 안 뜸)
+// 폰에서 열면 '홈 화면에 추가' 안내. 앱 안 브라우저(디스코드·카톡·유튜브·치지직 등)에서는 추가가 안 돼서
+// 진짜 브라우저로 여는 버튼을 같이 보여줌 (아이폰 x-safari-https 는 iOS 17+, 안드로이드는 크롬 intent)
 {
-  const ua = navigator.userAgent, inApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
-  let closed = false; try { closed = localStorage.getItem('zkyInstallX') == '1'; } catch (e) {}
-  const show = msg => { if (standalone || closed) return; $('instMsg').textContent = msg; $('install').hidden = false; };
+  const url = location.href.split('#')[0];
+  const ua = navigator.userAgent;
+  const inApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|Discord|DaumApps|everytimeApp|; wv\)/i.test(ua);
+  let closed = false; try { closed = sessionStorage.getItem('zkyInstallX') == '1'; } catch (e) {}
+  const open = $('instOpen');
+  const show = (msg, browser) => {
+    if (standalone || closed) return;
+    $('instMsg').textContent = msg; $('install').hidden = false;
+    if (browser) { open.hidden = false; open.textContent = browser == 'safari' ? 'Safari로 열기' : '크롬으로 열기';
+      open.href = browser == 'safari' ? 'x-safari-' + url : `intent://${url.replace(/^https:\/\//, '')}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end`; }
+  };
   let deferred = null;
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('instBtn').hidden = false; show('앱처럼 바로 열 수 있어요'); });
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; open.hidden = true; $('instBtn').hidden = false; show('추가하면 앱처럼 바로 열려요'); });
   $('instBtn').addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; $('install').hidden = true; });
-  $('instX').addEventListener('click', () => { $('install').hidden = true; try { localStorage.setItem('zkyInstallX', '1'); } catch (e) {} });
+  $('instX').addEventListener('click', () => { $('install').hidden = true; try { sessionStorage.setItem('zkyInstallX', '1'); } catch (e) {} });
   if (matchMedia('(pointer: coarse)').matches) {
-    if (inApp) show(ios ? '오른쪽 아래 ⋯ → Safari로 열기 후 추가할 수 있어요' : '오른쪽 위 ⋮ → 다른 브라우저(크롬)로 열기 후 추가할 수 있어요');
-    else if (ios) show('아래 공유 버튼 → 더보기 → "홈 화면에 추가"를 눌러주세요');
-    else setTimeout(() => { if (!deferred) show('오른쪽 위 ⋮ 메뉴 → "홈 화면에 추가"를 눌러주세요'); }, 3000);
+    if (ios) show(inApp ? '다른 앱 안에서는 추가가 안 돼요. Safari로 연 다음 공유 → 더보기 → 홈 화면에 추가' : 'Safari에서 공유 → 더보기 → 홈 화면에 추가 (다른 앱에서 열었다면 Safari로 열기)', 'safari');
+    else if (inApp) show('다른 앱 안에서는 추가가 안 돼요. 크롬으로 연 다음 추가해 주세요', 'chrome');
+    else setTimeout(() => { if (!deferred) show('⋮ 메뉴 → 홈 화면에 추가 (다른 앱에서 열었다면 크롬으로 열기)', 'chrome'); }, 2500);
   }
 }
 let reg = null;

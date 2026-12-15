@@ -54,6 +54,7 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2
 #install img{width:40px;height:40px;border-radius:10px;flex:none}
 #install p{margin:0;flex:1;font-size:14px;line-height:1.4}
 #install b{font:700 22px/1 Dongle,"Pretendard Variable",sans-serif;display:block}
+#install .iopen{flex:none;display:grid;place-items:center;min-height:40px;padding:0 12px;border-radius:12px;background:var(--ac);color:var(--pi);font:700 14px "Pretendard Variable",sans-serif;text-decoration:none;white-space:nowrap}
 #install .x{width:36px;min-height:36px;padding:0;background:transparent;color:var(--sub);font-size:18px}#todayBox .kd{background:var(--pi)}
 #list .vp{display:none}
 .om{color:var(--sub);font-size:16px;margin-top:2px;overflow-wrap:anywhere}
