@@ -11,7 +11,7 @@ export const cfg = {
   appId: '1:265201295298:web:40484d329577017ec1c05b'
 };
 // Firebase 콘솔 > 프로젝트 설정 > 클라우드 메시징 > 웹 푸시 인증서 > 키 쌍. 비어 있으면 알림 버튼이 안 보여요.
-export const VAPID = '';
+export const VAPID = 'BIDn17hwJZMb0Ryvn6aZSb0Av2jxQq95R-GkkOnXwnZJBq95IBvuyIT5JgXjXvwcyctbsWydKmudl6yBN0ZU1mc';
 
 export const app = initializeApp(cfg);
 export const db = getFirestore(app);
