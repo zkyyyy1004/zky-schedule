@@ -33,6 +33,7 @@ export const TH = {
   matcha: { bg: '#e3efd0', card: '#ffffff', ac: '#5e8c31', pi: '#ffffff', ink: '#24361a', sub: '#6f8a5a' }
 };
 export const TN = { pink: '핑크', night: '밤하늘', mint: '민트', lav: '라벤더', sky: '하늘', lemon: '레몬', peach: '복숭아', cherry: '체리', choco: '초코', mono: '블랙', grape: '포도', matcha: '말차' };
+export const KN = { radio: '심야빵떡', horror: '공포게임', maple: '메이플랜드' };
 export const EMPTY = { title: '즈키쿠 주간 방송 일정', theme: 'pink', foot: '유튜브 · 치지직 @즈키쿠', note: '', img: '', weeks: {} };
 
 export const $ = id => document.getElementById(id);
@@ -65,7 +66,7 @@ export function render(s, st) {
   const td = 'todayDay' in st ? st.todayDay : s.weeks?.[key(sunOf(now))]?.days?.[now.getDay()];
   // 오늘 그림: 휴방 rest, 콘텐츠 종류(radio 심야빵떡 / horror 공포게임)가 있으면 그 그림, 아니면 on
   const pic = td?.off ? 'rest' : td?.slots?.find(x => x.kind)?.kind || 'on';
-  $('todayBox').innerHTML = `<img class="hero" src="icons/${pic}.jpg?v=2" alt=""><div class="tb"><div class="tl">오늘 · ${now.getMonth() + 1}월 ${now.getDate()}일 (${D[now.getDay()]})</div>` +
+  $('todayBox').innerHTML = `<img class="hero" src="icons/${pic}.jpg?v=3" alt=""><div class="tb"><div class="tl">오늘 · ${now.getMonth() + 1}월 ${now.getDate()}일 (${D[now.getDay()]})</div>` +
     (!td ? '<div class="tg">오늘 일정은 아직 없어요</div>' : td.off ? `<div class="tg">오늘은 휴방이에요</div>${td.offMsg ? `<div class="tm">${esc(td.offMsg)}</div>` : ''}`
       : td.slots.map(x => `<div class="tg">${esc(x.game || '미정')}${x.time ? `<span>${esc(x.time)}</span>` : ''}</div>`).join('')) + '</div>';
   // 일정이 없는 주도 7칸은 그대로 보여줌
@@ -76,6 +77,16 @@ export function render(s, st) {
       (d.empty ? '<div class="om">준비 중</div>' : d.off ? `<div class="g">휴방</div>${d.offMsg ? `<div class="om">${esc(d.offMsg)}</div>` : ''}`
         : d.slots.map(x => `<div class="g">${esc(x.game || '미정')}${x.time ? `<span>${esc(x.time)}</span>` : ''}</div>`).join('')) + '</div></div>';
   }).join('');
+  // 폰: 요일 탭 + 고른 날 상세 (기본은 이번 주면 오늘, 아니면 일요일)
+  const di = st.day ?? (+sunOf(now) == +st.sel ? now.getDay() : 0);
+  $('chips').innerHTML = w.days.map((d, i) => {
+    const dt = add(st.sel, i), dot = d.empty ? '' : d.off ? 'off' : 'on';
+    return `<button type="button" class="chip${i == di ? ' sel' : ''}${+dt == +now ? ' tdy' : ''}${i == 0 ? ' sun' : i == 6 ? ' sat' : ''}" data-d="${i}" aria-pressed="${i == di}"><span class="cd">${D[i]}</span><b>${dt.getDate()}</b><i class="dot ${dot}"></i></button>`;
+  }).join('');
+  const dd = w.days[di], ddt = add(st.sel, di);
+  $('detail').innerHTML = `<div class="dt-h">${D[di]}요일 · ${ddt.getMonth() + 1}월 ${ddt.getDate()}일${+ddt == +now ? ' · 오늘' : ''}</div>` +
+    (dd.empty ? '<div class="g">아직 준비 중이에요</div>' : dd.off ? `<div class="g">휴방</div>${dd.offMsg ? `<div class="om">${esc(dd.offMsg)}</div>` : ''}`
+      : dd.slots.map(x => `<div class="g"><em>${esc(x.game || '미정')}${KN[x.kind] ? `<small class="kd">${KN[x.kind]}</small>` : ''}</em>${x.time ? `<span>${esc(x.time)}</span>` : ''}</div>`).join(''));
   $('mt').textContent = `${st.vm.getFullYear()}년 ${st.vm.getMonth() + 1}월`;
   const nx = new Date(st.vm.getFullYear(), st.vm.getMonth() + 1, 1); let h = '';
   for (let w = sunOf(st.vm); w < nx; w = add(w, 7)) h += `<button type="button" class="wk${+w == +st.sel ? ' sel' : ''}${s.weeks?.[key(w)] ? ' has' : ''}" data-k="${key(w)}" aria-label="${wlab(w)}" aria-pressed="${+w == +st.sel}">` +
@@ -86,9 +97,10 @@ export function render(s, st) {
 
 // 달력 클릭·이전/다음 달 버튼 연결. st를 직접 바꾸고 redraw() 호출
 export function bindCal(st, redraw) {
-  $('grid').addEventListener('click', e => { const b = e.target.closest('.wk'); if (b) { st.sel = pk(b.dataset.k); redraw(); } });
+  $('grid').addEventListener('click', e => { const b = e.target.closest('.wk'); if (b) { st.day = undefined; st.sel = pk(b.dataset.k); redraw(); } });
   // 폰(달력 없음): 지난주/다음주
-  const go = n => { st.sel = add(st.sel, n); st.vm = new Date(st.sel.getFullYear(), st.sel.getMonth(), 1); redraw(); };
+  $('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { st.day = +b.dataset.d; redraw(); } });
+  const go = n => { st.day = undefined; st.sel = add(st.sel, n); st.vm = new Date(st.sel.getFullYear(), st.sel.getMonth(), 1); redraw(); };
   $('pw').addEventListener('click', () => go(-7)); $('nw').addEventListener('click', () => go(7));
   $('pm').addEventListener('click', () => { st.vm = new Date(st.vm.getFullYear(), st.vm.getMonth() - 1, 1); redraw(); });
   $('nm').addEventListener('click', () => { st.vm = new Date(st.vm.getFullYear(), st.vm.getMonth() + 1, 1); redraw(); });

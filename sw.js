@@ -10,7 +10,7 @@ firebase.initializeApp({
 });
 firebase.messaging(); // 알림 내용(notification)이 있는 푸시는 자동으로 띄워줌
 
-const C = 'zky-schedule-v4';
+const C = 'zky-schedule-v5';
 const FILES = ['./', 'index.html', 'style.css', 'common.js', 'manifest.json', 'icons/icon-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k != C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
