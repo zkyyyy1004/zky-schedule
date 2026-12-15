@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="방송 일정">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 </head><body>
 <div class="view">
 <header><div class="wrap"><img class="appi" src="icons/icon-192.png?v=2" alt=""><div><h1 id="ttl">즈키쿠 주간 방송 일정</h1><p id="range"></p></div><img id="char" alt="방송 캐릭터" hidden><div class="wnav"><button type="button" id="pw" aria-label="지난주">‹</button><button type="button" id="nw" aria-label="다음주">›</button></div>
@@ -30,9 +30,10 @@
 </main>
 </div>
 <div id="toast" role="status" hidden></div>
+<div id="install" hidden><img src="icons/icon-192.png?v=2" alt=""><p><b>홈 화면에 추가하기</b><span id="instMsg"></span></p><button type="button" id="instBtn" hidden>추가</button><button type="button" class="x" id="instX" aria-label="닫기">✕</button></div>
 
 <script type="module">
-import { db, ref, VAPID, render, bindCal, sunOf, key, today, toast, $ } from './common.js?v=20';
+import { db, ref, VAPID, render, bindCal, sunOf, key, today, toast, $ } from './common.js?v=21';
 import { onSnapshot, doc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const now = today();
@@ -54,6 +55,21 @@ onSnapshot(ref, snap => {
 // 홈 화면 앱 + 알림
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 const ios = /iP(hone|ad|od)/.test(navigator.userAgent);
+// 폰에서 처음 열면 '홈 화면에 추가' 안내 (닫으면 다시 안 뜸)
+{
+  const ua = navigator.userAgent, inApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
+  let closed = false; try { closed = localStorage.getItem('zkyInstallX') == '1'; } catch (e) {}
+  const show = msg => { if (standalone || closed) return; $('instMsg').textContent = msg; $('install').hidden = false; };
+  let deferred = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('instBtn').hidden = false; show('앱처럼 바로 열 수 있어요'); });
+  $('instBtn').addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; $('install').hidden = true; });
+  $('instX').addEventListener('click', () => { $('install').hidden = true; try { localStorage.setItem('zkyInstallX', '1'); } catch (e) {} });
+  if (matchMedia('(pointer: coarse)').matches) {
+    if (inApp) show(ios ? '오른쪽 아래 ⋯ → Safari로 열기 후 추가할 수 있어요' : '오른쪽 위 ⋮ → 다른 브라우저(크롬)로 열기 후 추가할 수 있어요');
+    else if (ios) show('아래 공유 버튼 → "홈 화면에 추가"를 눌러주세요');
+    else setTimeout(() => { if (!deferred) show('오른쪽 위 ⋮ 메뉴 → "홈 화면에 추가"를 눌러주세요'); }, 3000);
+  }
+}
 let reg = null;
 if ('serviceWorker' in navigator) reg = await navigator.serviceWorker.register('sw.js').catch(() => null);
 

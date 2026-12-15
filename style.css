@@ -48,7 +48,13 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2
 .g span{color:var(--ac);font-size:20px;flex:none}
 .vod{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:999px;background:var(--ac);color:var(--pi);font:13px/1.5 Jua,sans-serif;text-decoration:none}
 #todayBox .vod{background:var(--pi);color:var(--ac)}
-.tg em{font-style:normal}#todayBox .kd{background:var(--pi)}
+.tg em{font-style:normal}
+.kd{display:inline-block;font:13px/1.7 "Gowun Dodum",sans-serif;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac);padding:0 9px;border-radius:999px;margin-inline-start:8px;vertical-align:middle}
+#install{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:8;display:flex;align-items:center;gap:10px;background:var(--card);color:var(--ink);border-radius:18px;padding:10px 10px 10px 12px;box-shadow:0 8px 30px #0003}
+#install img{width:40px;height:40px;border-radius:10px;flex:none}
+#install p{margin:0;flex:1;font-size:14px;line-height:1.4}
+#install b{font:16px Jua,sans-serif;display:block}
+#install .x{width:36px;min-height:36px;padding:0;background:transparent;color:var(--sub);font-size:18px}#todayBox .kd{background:var(--pi)}
 #list .vp{display:none}
 .om{color:var(--sub);font-size:16px;margin-top:2px;overflow-wrap:anywhere}
 #todayBox{background:var(--ac);color:var(--pi);border-radius:26px;padding:20px 24px;margin-bottom:16px}
@@ -130,6 +136,5 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2
   #detail{display:block;background:var(--card);border-radius:22px;padding:14px 18px;margin-top:10px;box-shadow:0 4px 16px #0000000d}
   .dt-h{font-size:14px;color:var(--sub);margin-bottom:4px}
   #detail .hero{display:none}#detail .tl{font-size:14px;color:var(--sub)}#detail .tg{font-size:22px}
-  .kd{font:12px/1.7 "Gowun Dodum",sans-serif;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac);padding:0 8px;border-radius:999px;margin-inline-start:6px;vertical-align:middle}
   .links.top{display:none}.links.bot{display:flex;flex-direction:row;justify-content:center;gap:14px;margin:16px 0 0}
 }
