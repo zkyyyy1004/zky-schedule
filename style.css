@@ -126,11 +126,12 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2
   .wnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
   .wnav span{font:700 15px "Pretendard Variable",Pretendard,system-ui,sans-serif;color:var(--ink)}
   .wnav button{width:40px;min-height:40px;padding:0;border-radius:50%;background:var(--card);color:var(--ink);font-size:22px;box-shadow:0 2px 10px #0000000f}
-  #detail.same{display:none!important}
   main.wrap{grid-template-columns:minmax(0,1fr);padding-top:10px;gap:12px}main.wrap>section{order:-1}
-  #todayBox{padding:10px 10px 14px;margin-bottom:12px}
+  /* 폰: 맨 위 큰 카드 = 고른 날 (기본 오늘) */
+  #todayBox{display:none}
+  main.wrap>section{display:flex;flex-direction:column}#detail{order:-1}
   .hero{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;margin-bottom:10px}
-  #todayBox .tb{padding:0 8px}.tg{font-size:34px;margin-top:2px}
+  #detail .tb{padding:0 8px}.tg{font-size:34px;margin-top:2px}
   #chips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;background:var(--card);border-radius:22px;padding:8px;box-shadow:0 4px 16px #0000000d}
   .chip{min-height:0;padding:8px 0 6px;background:transparent;color:var(--ink);border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:1px}
   .chip .cd{font-size:12px;color:var(--sub)}.chip.sun .cd{color:var(--sun)}.chip.sat .cd{color:var(--sat)}
@@ -138,8 +139,9 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2
   .chip.tdy:not(.sel) b{color:var(--ac);text-decoration:underline 2px;text-underline-offset:3px}
   .dot{width:6px;height:6px;border-radius:50%;margin-top:2px}.dot.on{background:var(--ac)}.dot.off{background:color-mix(in srgb,var(--sub) 45%,transparent)}
   .chip.sel{background:var(--ac);color:var(--pi)}.chip.sel .cd{color:var(--pi)}.chip.sel .dot.on{background:var(--pi)}
-  #detail{display:block;background:var(--card);border-radius:22px;padding:14px 18px;margin-top:10px;box-shadow:0 4px 16px #0000000d}
+  #detail{display:block;background:var(--ac);color:var(--pi);border-radius:26px;padding:10px 10px 14px;margin:0 0 12px}
+  #detail .kd,#detail .vod{background:var(--pi);color:var(--ac)}
   .dt-h{font-size:14px;color:var(--sub);margin-bottom:4px}
-  #detail .hero{display:none}#detail .tl{font-size:14px;color:var(--sub)}#detail .tg{font-size:31px}
+  #detail .tl{font-size:14px;opacity:.9}
   .links.top{display:none}.links.bot{display:flex;flex-direction:row;justify-content:center;gap:14px;margin:16px 0 0}
 }

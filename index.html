@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="쿠즈키">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dongle:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=27">
+<link rel="stylesheet" href="style.css?v=28">
 </head><body>
 <div class="view">
 <header><div class="wrap"><img class="appi" src="icons/icon-192.png?v=2" alt=""><div><h1 id="ttl">즈키쿠 주간 방송 일정</h1><p id="range"></p></div><img id="char" alt="방송 캐릭터" hidden>
@@ -33,7 +33,7 @@
 <div id="install" hidden><img src="icons/icon-192.png?v=2" alt=""><p><b>홈 화면에 추가하기</b><span id="instMsg"></span></p><button type="button" id="instBtn" hidden>추가</button><a id="instOpen" class="iopen" hidden></a><button type="button" class="x" id="instX" aria-label="닫기">✕</button></div>
 
 <script type="module">
-import { db, ref, VAPID, render, bindCal, sunOf, key, today, toast, $ } from './common.js?v=27';
+import { db, ref, VAPID, render, bindCal, sunOf, key, today, toast, $ } from './common.js?v=28';
 import { onSnapshot, doc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const now = today();
@@ -41,6 +41,8 @@ const st = { sel: sunOf(now), vm: new Date(now.getFullYear(), now.getMonth(), 1)
 let s = null, first = true;
 const redraw = () => { if (s) render(s, { ...st, week: s.weeks?.[key(st.sel)] }); };
 bindCal(st, redraw);
+// 앱을 다시 볼 때(자정 넘어가도) 오늘 기준으로 다시 그림
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; const n = today(); if (+sunOf(n) != +st.sel && st.day == null) st.sel = sunOf(n); redraw(); });
 
 onSnapshot(ref, snap => {
   s = snap.data() || { title: '즈키쿠 주간 방송 일정', weeks: {} };
