@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="쿠즈키">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dongle:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=30">
+<link rel="stylesheet" href="style.css?v=31">
 </head><body>
 <div class="view">
 <header><div class="wrap"><img class="appi" src="icons/icon-192.png?v=2" alt=""><div><h1 id="ttl">즈키쿠 주간 방송 일정</h1><p id="range"></p></div><img id="char" alt="방송 캐릭터" hidden>
@@ -33,7 +33,7 @@
 <div id="install" hidden><img src="icons/icon-192.png?v=2" alt=""><p><b>홈 화면에 추가하기</b><span id="instMsg"></span></p><button type="button" id="instBtn" hidden>추가</button><a id="instOpen" class="iopen" hidden></a><button type="button" class="x" id="instX" aria-label="닫기">✕</button></div>
 
 <script type="module">
-import { db, ref, VAPID, render, bindCal, sunOf, key, today, toast, $ } from './common.js?v=30';
+import { db, ref, VAPID, render, bindCal, sunOf, key, today, toast, $ } from './common.js?v=31';
 import { onSnapshot, doc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const now = today();
@@ -96,7 +96,12 @@ if (VAPID && reg) {
       try {
         if (on) {
           // 이 기기 토큰을 없애면 더 이상 알림이 안 옴 (목록에 남은 건 보낼 때 자동 정리)
-          await deleteToken(getMessaging());
+          // 아이폰은 먼저 토큰을 불러와야 지울 수 있음. 실패해도 브라우저 구독을 직접 해제하면 알림이 안 옴
+          const m = getMessaging(); let gone = false;
+          try { await getToken(m, { vapidKey: VAPID, serviceWorkerRegistration: reg }); gone = await deleteToken(m); } catch (e) {}
+          const sub = await reg.pushManager.getSubscription().catch(() => null);
+          if (sub) gone = (await sub.unsubscribe().catch(() => false)) || gone;
+          if (!gone && sub) throw new Error('unsubscribe failed');
           try { localStorage.removeItem('zkyPush'); } catch (e) {}
           on = false; toast('알림을 껐어요');
         } else {
