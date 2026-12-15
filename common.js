@@ -68,9 +68,10 @@ export function render(s, st) {
   // 오늘 일정 크게
   const td = 'todayDay' in st ? st.todayDay : s.weeks?.[key(sunOf(now))]?.days?.[now.getDay()];
   // 오늘 그림: 휴방 rest, 콘텐츠 종류(radio 심야빵떡 / horror 공포게임)가 있으면 그 그림, 아니면 on
-  const pic = !td || td.empty ? 'think' : td.off ? 'rest' : td.slots?.find(x => x.kind)?.kind || 'on';
+  const none = !td || td.empty || (!td.off && !td.slots?.some(x => x.game)); // 게임 이름이 하나도 없으면 일정 없음
+  const pic = none ? 'think' : td.off ? 'rest' : td.slots?.find(x => x.kind)?.kind || 'on';
   $('todayBox').innerHTML = `<img class="hero" src="icons/${pic}.jpg?v=4" alt=""><div class="tb"><div class="tl">오늘 · ${now.getMonth() + 1}월 ${now.getDate()}일 (${D[now.getDay()]})</div>` +
-    (!td || td.empty ? '<div class="tg sm">오늘 일정은 아직 없어요</div>' : td.off ? `<div class="tg">오늘은 휴방이에요</div>${td.offMsg ? `<div class="tm">${esc(td.offMsg)}</div>` : ''}`
+    (none ? '<div class="tg sm">오늘 일정은 아직 없어요</div>' : td.off ? `<div class="tg">오늘은 휴방이에요</div>${td.offMsg ? `<div class="tm">${esc(td.offMsg)}</div>` : ''}`
       : td.slots.map(x => `<div class="tg">${esc(x.game || '미정')}${x.time ? `<span>${esc(x.time)}</span>` : ''}</div>${vod(x)}`).join('')) + '</div>';
   // 일정이 없는 주도 7칸은 그대로 보여줌
   const w = st.week || { days: D.map(() => ({ empty: true })) };
