@@ -55,6 +55,9 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2
 .wk{width:100%;min-height:42px;padding:0;margin-top:3px;background:transparent;color:var(--ink);border-radius:14px;align-items:center}
 .wk.has{background:color-mix(in srgb,var(--ac) 13%,transparent)}
 .wk.sel{background:var(--ac);color:var(--pi)}
+.wk span{display:grid;place-items:center;width:32px;height:32px;margin:auto;border-radius:50%}
+/* 방송 있는 날: 동그라미 + 굵게 */
+.wk span.on{box-shadow:inset 0 0 0 2px var(--ac);font-weight:700}.wk.sel span.on{box-shadow:inset 0 0 0 2px var(--pi)}
 .wk .o{opacity:.35}.wk .t{text-decoration:underline 2px;font-weight:700}
 #wlabel{margin:12px 0 2px;font:22px Jua,sans-serif;color:var(--ac);text-align:center}
 .hint{margin:0;text-align:center;font-size:13px;color:var(--sub)}

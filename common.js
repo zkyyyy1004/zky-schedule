@@ -76,7 +76,7 @@ export function render(s, st) {
   $('mt').textContent = `${st.vm.getFullYear()}년 ${st.vm.getMonth() + 1}월`;
   const nx = new Date(st.vm.getFullYear(), st.vm.getMonth() + 1, 1); let h = '';
   for (let w = sunOf(st.vm); w < nx; w = add(w, 7)) h += `<button type="button" class="wk${+w == +st.sel ? ' sel' : ''}${s.weeks?.[key(w)] ? ' has' : ''}" data-k="${key(w)}" aria-label="${wlab(w)}" aria-pressed="${+w == +st.sel}">` +
-    D.map((_, i) => { const d = add(w, i); return `<span class="${d.getMonth() != st.vm.getMonth() ? 'o' : ''}${+d == +now ? ' t' : ''}">${d.getDate()}</span>`; }).join('') + '</button>';
+    D.map((_, i) => { const d = add(w, i), on = s.weeks?.[key(w)]?.days?.[i]; return `<span class="${d.getMonth() != st.vm.getMonth() ? 'o' : ''}${+d == +now ? ' t' : ''}${on && !on.off ? ' on' : ''}">${d.getDate()}</span>`; }).join('') + '</button>';
   $('grid').innerHTML = h;
   $('wlabel').textContent = wlab(st.sel) + (st.label || '');
 }
