@@ -92,7 +92,7 @@ export function render(s, st) {
   }).join('');
   // 폰: 요일 탭
   $('chips').innerHTML = w.days.map((d, i) => {
-    const dt = add(st.sel, i), dot = hasShow(d) ? 'on' : 'off'; // 게임 이름 있는 날만 핑크, 휴방·미정은 회색
+    const dt = add(st.sel, i), dot = hasShow(d) ? 'on' : d.off ? 'off' : 'none'; // 방송 핑크 · 휴방 회색 · 미정 노랑
     return `<button type="button" class="chip${i == di ? ' sel' : ''}${+dt == +now ? ' tdy' : ''}${i == 0 ? ' sun' : i == 6 ? ' sat' : ''}" data-d="${i}" aria-pressed="${i == di}"><span class="cd">${D[i]}</span><b>${dt.getDate()}</b><i class="dot ${dot}"></i></button>`;
   }).join('');
   // 고른 날 상세 (PC는 큰 카드, 폰은 요일 탭 아래)
