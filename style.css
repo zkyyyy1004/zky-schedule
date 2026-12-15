@@ -33,7 +33,8 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2
 .d,.cal,.note,.empty{box-shadow:0 4px 16px #0000000d}
 .links.bot{display:none}
 .d{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:center;background:var(--card);border-radius:22px;padding:14px 18px;margin-bottom:10px}
-.d{position:relative}.d.off{opacity:.55}.d.today{box-shadow:0 0 0 3px var(--ac);background:color-mix(in srgb,var(--ac) 9%,var(--card));opacity:1}
+.d{position:relative}.d.off{opacity:.55}.d.today{background:color-mix(in srgb,var(--ac) 9%,var(--card));opacity:1}
+.d.sel{box-shadow:0 0 0 3px var(--ac);opacity:1}#list .d{cursor:pointer}
 .now{position:absolute;top:-10px;left:16px;background:var(--ac);color:var(--pi);font:13px/1.6 Jua,sans-serif;font-style:normal;padding:0 10px;border-radius:999px}
 .pill{width:56px;height:56px;border-radius:50%;background:var(--ac);color:var(--pi);display:flex;flex-direction:column;align-items:center;justify-content:center;font:24px/1 Jua,sans-serif}
 .pill small{font:12px/1.3 "Gowun Dodum",sans-serif}
@@ -47,6 +48,7 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2
 .g span{color:var(--ac);font-size:20px;flex:none}
 .vod{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:999px;background:var(--ac);color:var(--pi);font:13px/1.5 Jua,sans-serif;text-decoration:none}
 #todayBox .vod{background:var(--pi);color:var(--ac)}
+.tg em{font-style:normal}#todayBox .kd{background:var(--pi)}
 #list .vp{display:none}
 .om{color:var(--sub);font-size:16px;margin-top:2px;overflow-wrap:anywhere}
 #todayBox{background:var(--ac);color:var(--pi);border-radius:26px;padding:20px 24px;margin-bottom:16px}
@@ -96,7 +98,9 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2
   #list .g span{font-size:16px}
   #list .om{font-size:14px}
   .now{left:50%;transform:translateX(-50%)}
-  #todayBox{grid-area:today;margin:0;align-self:start;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center;padding:18px 28px 18px 18px}
+  #todayBox{display:none}
+  #detail .kd,#detail .vod{background:var(--pi);color:var(--ac)}
+  #detail{background:var(--ac);color:var(--pi);border-radius:26px;box-shadow:none;grid-area:today;margin:0;align-self:start;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center;padding:18px 28px 18px 18px}
   .hero{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:18px}
   .tl{font-size:18px}
   .tg{font-size:clamp(28px,3.6cqi,46px);flex-direction:column;gap:0;margin-top:10px}
@@ -125,7 +129,7 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2
   .chip.sel{background:var(--ac);color:var(--pi)}.chip.sel .cd{color:var(--pi)}.chip.sel .dot.on{background:var(--pi)}
   #detail{display:block;background:var(--card);border-radius:22px;padding:14px 18px;margin-top:10px;box-shadow:0 4px 16px #0000000d}
   .dt-h{font-size:14px;color:var(--sub);margin-bottom:4px}
-  #detail .g{font-size:22px}#detail .g em{font-style:normal}
+  #detail .hero{display:none}#detail .tl{font-size:14px;color:var(--sub)}#detail .tg{font-size:22px}
   .kd{font:12px/1.7 "Gowun Dodum",sans-serif;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac);padding:0 8px;border-radius:999px;margin-inline-start:6px;vertical-align:middle}
   .links.top{display:none}.links.bot{display:flex;flex-direction:row;justify-content:center;gap:14px;margin:16px 0 0}
 }
