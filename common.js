@@ -63,8 +63,9 @@ export function render(s, st) {
   $('upd').textContent = s.updatedAt ? '마지막 업데이트 ' + fmtTime(s.updatedAt) : '';
   // 오늘 일정 크게
   const td = 'todayDay' in st ? st.todayDay : s.weeks?.[key(sunOf(now))]?.days?.[now.getDay()];
-  // 휴방인 날은 rest.jpg, 그 외엔 on.jpg
-  $('todayBox').innerHTML = `<img class="hero" src="icons/${td?.off ? 'rest' : 'on'}.jpg?v=2" alt=""><div class="tb"><div class="tl">오늘 · ${now.getMonth() + 1}월 ${now.getDate()}일 (${D[now.getDay()]})</div>` +
+  // 오늘 그림: 휴방 rest, 콘텐츠 종류(radio 심야빵떡 / horror 공포게임)가 있으면 그 그림, 아니면 on
+  const pic = td?.off ? 'rest' : td?.slots?.find(x => x.kind)?.kind || 'on';
+  $('todayBox').innerHTML = `<img class="hero" src="icons/${pic}.jpg?v=2" alt=""><div class="tb"><div class="tl">오늘 · ${now.getMonth() + 1}월 ${now.getDate()}일 (${D[now.getDay()]})</div>` +
     (!td ? '<div class="tg">오늘 일정은 아직 없어요</div>' : td.off ? `<div class="tg">오늘은 휴방이에요</div>${td.offMsg ? `<div class="tm">${esc(td.offMsg)}</div>` : ''}`
       : td.slots.map(x => `<div class="tg">${esc(x.game || '미정')}${x.time ? `<span>${esc(x.time)}</span>` : ''}</div>`).join('')) + '</div>';
   // 일정이 없는 주도 7칸은 그대로 보여줌
