@@ -34,8 +34,11 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2
 .now{position:absolute;top:-10px;left:16px;background:var(--ac);color:var(--pi);font:13px/1.6 Jua,sans-serif;font-style:normal;padding:0 10px;border-radius:999px}
 .pill{width:56px;height:56px;border-radius:50%;background:var(--ac);color:var(--pi);display:flex;flex-direction:column;align-items:center;justify-content:center;font:24px/1 Jua,sans-serif}
 .pill small{font:12px/1.3 "Gowun Dodum",sans-serif}
-.d.sun .pill{background:var(--sun)}.d.sat .pill{background:var(--sat)}
-.d.off .pill{background:var(--sub)}
+/* 요일 동그라미는 연한 배경 + 진한 글자, 오늘만 진하게 */
+.pill{background:color-mix(in srgb,var(--ac) 16%,var(--card));color:var(--ac)}
+.d.sun .pill{background:color-mix(in srgb,var(--sun) 16%,var(--card));color:var(--sun)}.d.sat .pill{background:color-mix(in srgb,var(--sat) 16%,var(--card));color:var(--sat)}
+.d.off .pill{background:color-mix(in srgb,var(--sub) 16%,var(--card));color:var(--sub)}
+.d.today .pill{background:var(--ac);color:var(--pi)}
 .g{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font:23px/1.25 Jua,sans-serif;overflow-wrap:anywhere}
 .g+.g{border-top:2px solid var(--bg);margin-top:8px;padding-top:8px}
 .g span{color:var(--ac);font-size:20px;flex:none}
