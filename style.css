@@ -106,10 +106,10 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2
   .now{left:50%;transform:translateX(-50%)}
   #todayBox{display:none}
   #detail .kd,#detail .vod{background:var(--pi);color:var(--ac)}
-  #detail{background:var(--ac);color:var(--pi);border-radius:26px;box-shadow:none;grid-area:today;margin:0;align-self:start;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center;padding:18px 28px 18px 18px}
+  #detail{background:var(--ac);color:var(--pi);border-radius:26px;box-shadow:none;grid-area:today;margin:0;align-self:start;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:center;padding:18px 28px 18px 18px}
   .hero{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:18px}
   .tl{font-size:18px}
-  .tg{font-size:clamp(28px,3.6cqi,46px);flex-direction:column;gap:0;margin-top:10px}
+  .tg{font-size:clamp(22px,2.6cqi,34px);flex-direction:column;gap:0;margin-top:8px;word-break:keep-all}
   .tg span{font-size:.7em}
   .tm{font-size:20px}
 }
