@@ -29,14 +29,6 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2
 .wnav{display:none;gap:10px}.wnav button{flex:1;background:var(--card)}
 .d,.cal,.note,.empty{box-shadow:0 4px 16px #0000000d}
 .links.bot{display:none}
-/* 폰: 오늘 일정 → 이번 주 → 달력 → 채널 링크 순서 */
-@container (max-width:720px){.cal{display:none}.wnav{display:flex}
-  /* 오늘 + 이번 주가 한 화면에 들어오게 줄임 */
-  header{padding-top:max(16px,env(safe-area-inset-top))}header h1{font-size:28px}#range{font-size:15px;margin-top:4px}
-  #todayBox{padding:14px 18px;margin-bottom:12px}.tg{font-size:26px;margin-top:2px}
-  #list .d{padding:8px 14px;margin-bottom:7px;gap:12px;grid-template-columns:44px minmax(0,1fr)}.pill{width:44px;height:44px;font-size:19px}.pill small{font-size:10px}
-  #list .g{font-size:19px}#list .g span{font-size:17px}.g+.g{margin-top:5px;padding-top:5px}#list .om{font-size:14px}
-  main.wrap{grid-template-columns:minmax(0,1fr);padding-top:8px;gap:12px}main.wrap>section{order:-1}.links.top{display:none}.links.bot{display:flex;flex-direction:row;margin:16px 0 0}.links a{flex:1;padding:0 8px}}
 .d{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:center;background:var(--card);border-radius:22px;padding:14px 18px;margin-bottom:10px}
 .d{position:relative}.d.off{opacity:.55}.d.today{box-shadow:0 0 0 3px var(--ac);background:color-mix(in srgb,var(--ac) 9%,var(--card));opacity:1}
 .now{position:absolute;top:-10px;left:16px;background:var(--ac);color:var(--pi);font:13px/1.6 Jua,sans-serif;font-style:normal;padding:0 10px;border-radius:999px}
@@ -102,3 +94,11 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2
   .tg span{font-size:.7em}
   .tm{font-size:20px}
 }
+/* 폰: 오늘 일정 → 이번 주 (달력 없음) → 채널 링크 — 기본 규칙보다 뒤에 둬야 적용됨 */
+@container (max-width:720px){.cal{display:none}.wnav{display:flex}
+  /* 오늘 + 이번 주가 한 화면에 들어오게 줄임 */
+  header{padding-top:max(16px,env(safe-area-inset-top))}header h1{font-size:28px}#range{font-size:15px;margin-top:4px}
+  #todayBox{padding:14px 18px;margin-bottom:12px}.tg{font-size:26px;margin-top:2px}
+  #list .d{padding:8px 14px;margin-bottom:7px;gap:12px;grid-template-columns:44px minmax(0,1fr)}.pill{width:44px;height:44px;font-size:19px}.pill small{font-size:10px}
+  #list .g{font-size:19px}#list .g span{font-size:17px}.g+.g{margin-top:5px;padding-top:5px}#list .om{font-size:14px}
+  main.wrap{grid-template-columns:minmax(0,1fr);padding-top:8px;gap:12px}main.wrap>section{order:-1}.links.top{display:none}.links.bot{display:flex;flex-direction:row;margin:16px 0 0}.links a{flex:1;padding:0 8px}}
