@@ -77,6 +77,9 @@ export function render(s, st) {
   $('char').hidden = !s.img; if (s.img) $('char').src = s.img;
   $('foot').textContent = s.foot || '';
   $('note').textContent = s.note || ''; $('note').hidden = !s.note;
+  // 방송 중 안내 (관리 페이지 '방송 시작'으로 켬, 깜빡해도 8시간 지나면 자동으로 꺼짐)
+  const L = s.live, on = !!L?.on && Date.now() - (L.at?.toMillis?.() ?? 0) < 8 * 3600e3;
+  $('live').hidden = !on; if (on) $('liveGame').textContent = L.game ? `${L.game} 하는 중이에요. 지금 들어오세요!` : '지금 들어오세요!';
   $('upd').textContent = s.updatedAt ? '마지막 업데이트 ' + fmtTime(s.updatedAt) : '';
   const td = 'todayDay' in st ? st.todayDay : s.weeks?.[key(sunOf(now))]?.days?.[now.getDay()];
   $('todayBox').innerHTML = dayCard(td, now);
