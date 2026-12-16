@@ -154,3 +154,7 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2
 #liveGame{margin:4px 0 12px;font-size:15px}
 .lv-b{display:flex;gap:8px;flex-wrap:wrap}
 .lv-b a{flex:1;min-width:140px;display:grid;place-items:center;min-height:48px;background:#fff;color:#c8102e;border-radius:14px;font:700 26px/1 Dongle,"Pretendard Variable",sans-serif;text-decoration:none}
+
+/* 큰 카드 색: 휴방 회보라, 미정 노랑 (방송은 기본 핑크) */
+#todayBox[data-st=off],#detail[data-st=off]{background:var(--sub);color:var(--card)}
+#todayBox[data-st=none],#detail[data-st=none]{background:#f5b82e;color:#3d2a04}

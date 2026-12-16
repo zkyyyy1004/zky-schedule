@@ -54,6 +54,9 @@ export const fmtTime = ts => { const d = ts?.toDate?.(); return d ? `${d.getFull
 // 실제로 방송(게임 이름)이 잡힌 날인지
 const hasShow = d => !!d && !d.empty && !d.off && !!d.slots?.some(x => x.game);
 
+// 카드 색: on 방송(핑크) · off 휴방(회보라) · none 미정(노랑) — 요일 점 색과 같음
+const stOf = d => hasShow(d) ? 'on' : d?.off ? 'off' : 'none';
+
 // 하루 카드: 그림(휴방 rest / 콘텐츠 종류 radio 심야라디오·horror·maple / 일정 없음 think / 그 외 on) + 날짜 + 일정
 function dayCard(d, dt) {
   const isT = +dt == +today();
@@ -82,7 +85,7 @@ export function render(s, st) {
   $('live').hidden = !on; if (on) $('liveGame').textContent = L.game ? `${L.game} 하는 중이에요. 지금 들어오세요!` : '지금 들어오세요!';
   $('upd').textContent = s.updatedAt ? '마지막 업데이트 ' + fmtTime(s.updatedAt) : '';
   const td = 'todayDay' in st ? st.todayDay : s.weeks?.[key(sunOf(now))]?.days?.[now.getDay()];
-  $('todayBox').innerHTML = dayCard(td, now);
+  $('todayBox').innerHTML = dayCard(td, now); $('todayBox').dataset.st = stOf(td);
   // 일정이 없는 주도 7칸은 그대로 보여줌
   const w = st.week || { days: D.map(() => ({ empty: true })) };
   // 고른 날 (기본: 이번 주면 오늘, 아니면 일요일)
@@ -99,7 +102,7 @@ export function render(s, st) {
     return `<button type="button" class="chip${i == di ? ' sel' : ''}${+dt == +now ? ' tdy' : ''}${i == 0 ? ' sun' : i == 6 ? ' sat' : ''}" data-d="${i}" aria-pressed="${i == di}"><span class="cd">${D[i]}</span><b>${dt.getDate()}</b><i class="dot ${dot}"></i></button>`;
   }).join('');
   // 고른 날 상세 (PC는 큰 카드, 폰은 요일 탭 아래)
-  $('detail').innerHTML = dayCard(w.days[di], add(st.sel, di));
+  $('detail').innerHTML = dayCard(w.days[di], add(st.sel, di)); $('detail').dataset.st = stOf(w.days[di]);
   $('detail').classList.toggle('same', +add(st.sel, di) == +now); // 폰: 오늘 고르면 위 오늘 카드와 같아서 숨김
   $('wl').textContent = $('range').textContent;
   $('mt').textContent = `${st.vm.getFullYear()}년 ${st.vm.getMonth() + 1}월`;
