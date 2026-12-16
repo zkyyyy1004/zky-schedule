@@ -62,7 +62,7 @@ function dayCard(d, dt) {
   const isT = +dt == +today();
   const none = !d || d.empty || (!d.off && !d.slots?.some(x => x.game)); // 게임 이름이 하나도 없으면 일정 없음
   const pic = none ? 'think' : d.off ? 'rest' : d.slots.find(x => x.kind)?.kind || 'on';
-  return `<img class="hero" src="icons/${pic}.jpg?v=6" alt=""><div class="tb"><div class="tl">${isT ? '오늘 · ' : ''}${dt.getMonth() + 1}월 ${dt.getDate()}일 (${D[dt.getDay()]})</div>` +
+  return `<img class="hero" src="icons/${pic}.jpg?v=7" alt=""><div class="tb"><div class="tl">${isT ? '오늘 · ' : ''}${dt.getMonth() + 1}월 ${dt.getDate()}일 (${D[dt.getDay()]})</div>` +
     (none ? `<div class="tg sm">${isT ? '오늘 ' : ''}일정은 아직 없어요</div>` : d.off ? `<div class="tg">${isT ? '오늘은 ' : ''}휴방이에요</div>${d.offMsg ? `<div class="tm">${esc(d.offMsg)}</div>` : ''}`
       : d.slots.map(x => `<div class="tg"><em>${esc(x.game || '미정')}${KN[x.kind] && !(x.game || '').includes(KN[x.kind]) ? `<small class="kd">${KN[x.kind]}</small>` : ''}</em>${x.time ? `<span>${esc(x.time)}</span>` : ''}</div>${vod(x)}`).join('')) + '</div>';
 }
