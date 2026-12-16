@@ -1,6 +1,6 @@
 {
   "name": "즈키쿠 방송 일정",
-  "short_name": "즈키쿠 방송 일정",
+  "short_name": "즈키쿠 일정",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
