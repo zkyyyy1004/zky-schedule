@@ -36,7 +36,7 @@ export const TN = { pink: '핑크', night: '밤하늘', mint: '민트', lav: '�
 // 방송 후 다시보기 링크 버튼 (https 링크만)
 const vod = x => !/^https:\/\//.test(x.link || '') ? '' :
   `<a class="vod" href="${esc(x.link)}" target="_blank" rel="noopener">▶ <span class="vp">${/youtu/.test(x.link) ? '유튜브 ' : /chzzk/.test(x.link) ? '치지직 ' : ''}</span>다시보기</a>`;
-export const KN = { radio: '심야라디오', horror: '공포게임', maple: '메이플랜드' };
+export const KN = { radio: '심야라디오', horror: '공포게임', maple: '메이플랜드', mystery: '추리게임', fps: 'FPS', star: '스타크래프트', roblox: '로블록스' };
 export const EMPTY = { title: '즈키쿠 주간 방송 일정', theme: 'pink', foot: '유튜브 · 치지직 @즈키쿠', note: '', img: '', weeks: {} };
 
 export const $ = id => document.getElementById(id);
