@@ -56,7 +56,7 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2
 #install b{font:700 22px/1 Dongle,"Pretendard Variable",sans-serif;display:block}
 #install .iopen{flex:none;display:grid;place-items:center;min-height:40px;padding:0 12px;border-radius:12px;background:var(--ac);color:var(--pi);font:700 14px "Pretendard Variable",sans-serif;text-decoration:none;white-space:nowrap}
 #install .x{width:36px;min-height:36px;padding:0;background:transparent;color:var(--sub);font-size:18px}#todayBox .kd{background:var(--pi)}
-#list .vp{display:none}
+#list .vp{display:none}#list .vod{white-space:nowrap;padding:3px 9px;font-size:16px;margin-top:4px}
 .om{color:var(--sub);font-size:16px;margin-top:2px;overflow-wrap:anywhere}
 #todayBox{background:var(--ac);color:var(--pi);border-radius:26px;padding:20px 24px;margin-bottom:16px}
 .tl{font-size:15px;opacity:.85}
