@@ -52,6 +52,7 @@ summary{cursor:pointer;font:800 18px "Pretendard Variable",sans-serif;min-height
 .frame{padding:12px;display:flex;justify-content:center;overflow:hidden}
 .frame .view{flex:none;background:var(--bg);border-radius:20px;box-shadow:0 0 0 1px #0002}
 .frame.phone .view{border:8px solid #1b1b1b;border-radius:38px;min-height:700px}
+html,body{overflow-x:clip}.slot input{min-width:0}
 .bar{position:fixed;inset-inline:0;bottom:0;background:var(--card);box-shadow:0 -4px 20px #0002;padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:5}
 .bar .in{max-width:1500px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .chk{display:flex;align-items:center;gap:6px;min-height:44px}
@@ -199,7 +200,7 @@ $('save').addEventListener('click', async () => {
   $('save').disabled = true; status('저장하는 중…');
   try {
     // live(방송 중)는 따로 관리하니까 일정 저장 때 건드리지 않음
-    const { live, ...rest } = s;
+    const { live: _lv, ...rest } = s;
     await setDoc(ref, { ...rest, updatedAt: serverTimestamp() }, { merge: true });
     if (push) await addDoc(collection(db, 'pushes'), { title: s.title, body: push, at: serverTimestamp() });
     s.updatedAt = (await getDoc(ref)).data().updatedAt;
