@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dongle:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=44">
+<link rel="stylesheet" href="style.css?v=45">
 <style>
 #login{min-height:100vh;display:grid;place-items:center;text-align:center;padding:16px}
 #login h1{font-size:40px;margin:0 0 16px}
@@ -116,7 +116,7 @@ html,body{overflow-x:clip}.slot input{min-width:0}
 <div id="toast" role="status" hidden></div>
 
 <script type="module">
-import { db, ref, TH, TN, EMPTY, D, render, bindCal, sunOf, key, add, today, wlab, p2, toast, $ } from './common.js?v=44';
+import { db, ref, TH, TN, EMPTY, D, render, bindCal, sunOf, key, add, today, wlab, p2, toast, $ } from './common.js?v=45';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getDoc, setDoc, updateDoc, addDoc, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
@@ -284,5 +284,15 @@ $('dl').addEventListener('click', () => {
     a.download = `방송일정_${n.getFullYear()}${p2(n.getMonth() + 1)}${p2(n.getDate())}_${p2(n.getHours())}${p2(n.getMinutes())}.png`;
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }, 'image/png');
 });
+
+// 앱을 다시 열 때 새 버전이 올라와 있으면 자동으로 새로고침 (아이폰 홈 화면 앱은 예전 화면을 그대로 띄워서)
+{
+  const mine = document.querySelector('script[type=module]').textContent.match(/common\.js\?v=(\d+)/)[1];
+  const check = async () => {
+    if (document.hidden || dirty) return;
+    try { const h = await (await fetch(location.pathname, { cache: 'no-store' })).text(); const v = h.match(/common\.js\?v=(\d+)/)?.[1]; if (v && v != mine) location.reload(); } catch (e) {}
+  };
+  document.addEventListener('visibilitychange', check); setInterval(check, 30 * 60e3);
+}
 </script>
 </body></html>
