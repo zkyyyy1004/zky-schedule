@@ -94,7 +94,7 @@ export function render(s, st) {
     const dt = add(st.sel, i);
     return `<div class="d${d.off ? ' off' : ''}${+dt == +now ? ' today' : ''}${i == di ? ' sel' : ''}${i == 0 ? ' sun' : i == 6 ? ' sat' : ''}" data-d="${i}" role="button" tabindex="0" aria-pressed="${i == di}">${+dt == +now ? '<em class="now">오늘</em>' : ''}<div class="pill">${D[i]}<small>${dt.getMonth() + 1}.${dt.getDate()}</small></div><div>` +
       (d.empty ? '<div class="om">준비 중</div>' : d.off ? `<div class="g">휴방</div>${d.offMsg ? `<div class="om">${esc(d.offMsg)}</div>` : ''}`
-        : d.slots.map(x => `<div class="g">${esc(x.game || '미정')}${x.time ? `<span>${esc(x.time)}</span>` : ''}</div>${x.title ? `<div class="tt2">${esc(x.title)}</div>` : ''}${vod(x)}`).join('')) + '</div></div>';
+        : (d.slots || []).map(x => `<div class="g">${esc(x.game || '미정')}${x.time ? `<span>${esc(x.time)}</span>` : ''}</div>${x.title ? `<div class="tt2">${esc(x.title)}</div>` : ''}${vod(x)}`).join('')) + '</div></div>';
   }).join('');
   // 폰: 요일 탭
   $('chips').innerHTML = w.days.map((d, i) => {

@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dongle:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=43">
+<link rel="stylesheet" href="style.css?v=44">
 <style>
 #login{min-height:100vh;display:grid;place-items:center;text-align:center;padding:16px}
 #login h1{font-size:40px;margin:0 0 16px}
@@ -116,7 +116,7 @@ html,body{overflow-x:clip}.slot input{min-width:0}
 <div id="toast" role="status" hidden></div>
 
 <script type="module">
-import { db, ref, TH, TN, EMPTY, D, render, bindCal, sunOf, key, add, today, wlab, p2, toast, $ } from './common.js?v=43';
+import { db, ref, TH, TN, EMPTY, D, render, bindCal, sunOf, key, add, today, wlab, p2, toast, $ } from './common.js?v=44';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getDoc, setDoc, updateDoc, addDoc, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
@@ -130,9 +130,10 @@ const blank = () => D.map(() => ({ off: false, slots: [{ game: '', time: '' }] }
 function cur() {
   const k = key(st.sel); if (s.weeks[k]) return s.weeks[k];
   const prev = Object.keys(s.weeks).filter(x => x < k).sort().pop();
-  return tmp[k] ??= { days: prev ? structuredClone(s.weeks[prev].days) : blank() };
+  return tmp[k] ??= { days: prev ? structuredClone(s.weeks[prev].days).map(d => ({ ...d, slots: (d.slots?.length ? d.slots : [{ game: '', time: '' }]).map(({ link, title, ...x }) => x) })) : blank() };
 }
-function touch() { const k = key(st.sel); if (!s.weeks[k]) s.weeks[k] = cur(); mark(); }
+const changed = new Set(); // 고친 주만 저장 (다른 기기에서 고친 주를 덮어쓰지 않게)
+function touch() { const k = key(st.sel); if (!s.weeks[k]) s.weeks[k] = cur(); changed.add(k); mark(); }
 function mark() { dirty = true; status(); }
 function status(t) { $('st').textContent = t || (dirty ? '저장 안 된 변경이 있어요' : '저장된 상태예요'); }
 // 고르고 있는 주가 이번 주면 '오늘' 칸도 고치는 중인 내용으로
@@ -150,6 +151,7 @@ onAuthStateChanged(auth, async u => {
   $('who').textContent = u.email || ''; $('uid').textContent = u.uid;
   try { s = (await getDoc(ref)).data() || structuredClone(EMPTY); } catch (e) { s = structuredClone(EMPTY); toast('일정을 못 불러왔어요.'); }
   s.weeks ??= {};
+  for (const w of Object.values(s.weeks)) w.days?.forEach(d => { if (!d.slots?.length) d.slots = [{ game: '', time: '' }]; });
   $('title').value = s.title || ''; $('foot2').value = s.foot || ''; $('note2').value = s.note || '';
   document.querySelectorAll('#th input').forEach(r => r.checked = r.value == s.theme);
   loadPic(); redraw(); status(); lvRender();
@@ -200,8 +202,10 @@ $('save').addEventListener('click', async () => {
   $('save').disabled = true; status('저장하는 중…');
   try {
     // live(방송 중)는 따로 관리하니까 일정 저장 때 건드리지 않음
-    const { live: _lv, ...rest } = s;
-    await setDoc(ref, { ...rest, updatedAt: serverTimestamp() }, { merge: true });
+    const up = { title: s.title || '', theme: s.theme || 'pink', foot: s.foot || '', note: s.note || '', img: s.img || '', updatedAt: serverTimestamp() };
+    for (const k of changed) up['weeks.' + k] = s.weeks[k];
+    await updateDoc(ref, up);
+    changed.clear();
     if (push) await addDoc(collection(db, 'pushes'), { title: s.title, body: push, at: serverTimestamp() });
     s.updatedAt = (await getDoc(ref)).data().updatedAt;
     dirty = false; $('pushOn').checked = false; $('pushMsg').hidden = true;
