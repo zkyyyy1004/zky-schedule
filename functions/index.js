@@ -1,14 +1,23 @@
-// 관리 페이지에서 '알림 보내기'로 저장하면 pushes 문서가 생기고, 이 함수가 알림 받기 누른 모든 기기에 보냄
-const { onDocumentCreated } = require('firebase-functions/v2/firestore');
+// 서버 기능 3가지
+// 1) sendPush: 관리 앱 '알림 보내기' → pushes 문서 생김 → 알림 받기 누른 모든 기기에 보냄
+// 2) liveAlert: 방송 시작(live.on 켜짐) → "방송 시작!" 알림 (새벽 2~9시는 안 보냄)
+// 3) chzzkWatch: 3분마다 치지직 방송 상태 확인 → 켜지면 live 켬, 꺼지면 자동으로 켠 것만 끔
+const { onDocumentCreated, onDocumentUpdated } = require('firebase-functions/v2/firestore');
+const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { initializeApp } = require('firebase-admin/app');
-const { getFirestore } = require('firebase-admin/firestore');
+const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 const { getMessaging } = require('firebase-admin/messaging');
 initializeApp();
 
+const REGION = 'asia-northeast3';
+const SITE = 'https://zkyyyy1004.github.io/zky-schedule/';
+const CHZZK = '25d498f6a601853e6b1d16d2e7884494';
 const DEAD = ['messaging/registration-token-not-registered', 'messaging/invalid-registration-token', 'messaging/invalid-argument'];
 
-exports.sendPush = onDocumentCreated({ document: 'pushes/{id}', region: 'asia-northeast3' }, async e => {
-  const { title, body } = e.data.data();
+// 한국 시간 새벽 2시~아침 9시
+const quiet = (d = new Date()) => { const h = (d.getUTCHours() + 9) % 24; return h >= 2 && h < 9; };
+
+async function sendAll(title, body) {
   const db = getFirestore();
   const tokens = (await db.collection('tokens').get()).docs.map(d => d.id);
   let sent = 0;
@@ -16,12 +25,42 @@ exports.sendPush = onDocumentCreated({ document: 'pushes/{id}', region: 'asia-no
     const part = tokens.slice(i, i + 500);
     const r = await getMessaging().sendEachForMulticast({
       tokens: part,
-      notification: { title: title || '즈키쿠 방송 일정', body },
-      webpush: { fcmOptions: { link: 'https://zkyyyy1004.github.io/zky-schedule/' } }
+      notification: { title, body },
+      webpush: { fcmOptions: { link: SITE } }
     });
     sent += r.successCount;
     // 앱을 지웠거나 알림을 끈 기기는 목록에서 정리
     await Promise.all(r.responses.map((x, j) => !x.success && DEAD.includes(x.error?.code) ? db.doc('tokens/' + part[j]).delete() : null));
   }
+  return sent;
+}
+
+exports.sendPush = onDocumentCreated({ document: 'pushes/{id}', region: REGION }, async e => {
+  const { title, body } = e.data.data();
+  const sent = await sendAll(title || '즈키쿠 방송 일정', body || '');
   await e.data.ref.update({ sent });
+});
+
+exports.liveAlert = onDocumentUpdated({ document: 'site/main', region: REGION }, async e => {
+  const was = e.data.before.data().live, now = e.data.after.data().live;
+  if (!now?.on || was?.on) return; // 꺼짐→켜짐 순간에만
+  // 같은 날 이미 보냈으면 다시 안 보냄 (버튼 다시 누르거나 자동 감지가 겹쳐도 하루 한 번)
+  const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  if (now.notified == day || quiet()) return;
+  await e.data.after.ref.update({ 'live.notified': day });
+  await sendAll('🔴 즈키쿠 방송 시작!', now.game ? `${now.game} 하는 중이에요. 지금 들어오세요!` : '지금 들어오세요!');
+});
+
+exports.chzzkWatch = onSchedule({ schedule: 'every 3 minutes', region: REGION, timeZone: 'Asia/Seoul' }, async () => {
+  const r = await fetch(`https://api.chzzk.naver.com/polling/v2/channels/${CHZZK}/live-status`, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+  if (!r.ok) return;
+  const c = (await r.json()).content || {};
+  const open = c.status == 'OPEN';
+  const ref = getFirestore().doc('site/main');
+  const live = (await ref.get()).data()?.live || {};
+  if (open && !live.on) {
+    await ref.update({ live: { on: true, auto: true, game: c.liveCategoryValue || '', at: FieldValue.serverTimestamp(), notified: live.notified || '' } });
+  } else if (!open && live.on && live.auto) {
+    await ref.update({ live: { on: false, notified: live.notified || '' } });
+  }
 });
