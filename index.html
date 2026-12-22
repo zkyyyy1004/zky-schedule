@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="즈키쿠 일정">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dongle:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=46">
+<link rel="stylesheet" href="style.css?v=47">
 </head><body>
 <div class="view">
 <header><div class="wrap"><img class="appi" src="icons/icon-192.png?v=2" alt=""><div><h1 id="ttl">즈키쿠 주간 방송 일정</h1><p id="range"></p></div><img id="char" alt="방송 캐릭터" hidden>
@@ -34,7 +34,7 @@
 <div id="install" hidden><img src="icons/icon-192.png?v=2" alt=""><p><b>홈 화면에 추가하기</b><span id="instMsg"></span></p><button type="button" id="instBtn" hidden>추가</button><a id="instOpen" class="iopen" hidden></a><button type="button" class="x" id="instX" aria-label="닫기">✕</button></div>
 
 <script type="module">
-import { db, ref, VAPID, render, bindCal, sunOf, key, today, toast, $ } from './common.js?v=46';
+import { db, ref, VAPID, render, bindCal, sunOf, key, today, toast, $ } from './common.js?v=47';
 import { onSnapshot, doc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const now = today();
@@ -83,6 +83,15 @@ const ios = /iP(hone|ad|od)/.test(navigator.userAgent);
     else setTimeout(() => { if (!deferred) show('⋮ 메뉴 → 홈 화면에 추가 (다른 앱에서 열었다면 크롬으로 열기)', 'chrome'); }, 2500);
   }
 }
+// 홈 화면 앱으로 연 기기 수 세기 (이름·계정 없이 기기마다 무작위 번호 하나, 하루 한 번만 기록)
+if (standalone) try {
+  let id = localStorage.getItem('zkyId'); if (!id) localStorage.setItem('zkyId', id = crypto.randomUUID());
+  const day = new Date().toDateString();
+  if (localStorage.getItem('zkyDay') != day) {
+    await setDoc(doc(db, 'installs', id), { t: serverTimestamp(), os: ios ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : 'pc' });
+    localStorage.setItem('zkyDay', day);
+  }
+} catch (e) {}
 let reg = null;
 if ('serviceWorker' in navigator) reg = await navigator.serviceWorker.register('sw.js').catch(() => null);
 
