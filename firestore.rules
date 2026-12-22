@@ -9,6 +9,8 @@ service cloud.firestore {
     match /tokens/{t} { allow create, update: if request.resource.data.keys().hasOnly(['t']); allow read, delete: if owner(); }
     // 홈 화면 앱 설치 수 (무작위 번호 · 마지막 접속 시간 · 기기 종류만)
     match /installs/{i} { allow create, update: if request.resource.data.keys().hasOnly(['t', 'os']); allow read, delete: if owner(); }
+    // 팬 화면 알림 기록: 누구나 읽기, 쓰기는 서버만
+    match /notices/{n} { allow read: if true; }
     // 알림 보내기는 즈키만
     match /pushes/{p} { allow create, read: if owner(); }
   }

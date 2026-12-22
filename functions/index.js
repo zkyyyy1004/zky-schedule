@@ -32,6 +32,8 @@ async function sendAll(title, body) {
     // 앱을 지웠거나 알림을 끈 기기는 목록에서 정리
     await Promise.all(r.responses.map((x, j) => !x.success && DEAD.includes(x.error?.code) ? db.doc('tokens/' + part[j]).delete() : null));
   }
+  // 팬 화면 🔔 알림 기록용 (제목·내용·시간만)
+  await db.collection('notices').add({ title, body, at: FieldValue.serverTimestamp() });
   return sent;
 }
 
