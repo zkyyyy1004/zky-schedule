@@ -21,18 +21,27 @@ export const D = ['일', '월', '화', '수', '목', '금', '토'];
 export const TH = {
   pink: { bg: '#ffd6e4', card: '#ffffff', ac: '#ff5c8a', pi: '#ffffff', ink: '#3a1f2b', sub: '#a0607a' },
   night: { bg: '#1d1b3a', card: '#2c2954', ac: '#ffd166', pi: '#1d1b3a', ink: '#ffffff', sub: '#b9b4e8' },
-  mint: { bg: '#d4f4ec', card: '#ffffff', ac: '#1fa58a', pi: '#ffffff', ink: '#143a33', sub: '#4f8a7d' },
-  lav: { bg: '#e6dcff', card: '#ffffff', ac: '#7a5cff', pi: '#ffffff', ink: '#2b2150', sub: '#7464a8' },
-  sky: { bg: '#cfe9ff', card: '#ffffff', ac: '#2f8cff', pi: '#ffffff', ink: '#14304f', sub: '#5b7fa6' },
-  lemon: { bg: '#fff3b0', card: '#ffffff', ac: '#ff9f1c', pi: '#ffffff', ink: '#4a3510', sub: '#a07a2c' },
-  peach: { bg: '#ffe0cc', card: '#fffaf6', ac: '#ff7b54', pi: '#ffffff', ink: '#4a2416', sub: '#b06a4e' },
-  cherry: { bg: '#ffe3e6', card: '#ffffff', ac: '#d7263d', pi: '#ffffff', ink: '#3d0b14', sub: '#a5505e' },
+  grape: { bg: '#2a1740', card: '#3b2358', ac: '#ff8ad8', pi: '#2a1740', ink: '#ffffff', sub: '#d2b8ee' },
+  ocean: { bg: '#0f2238', card: '#183352', ac: '#6cc4ff', pi: '#0b1d33', ink: '#eef7ff', sub: '#9ec0de' },
+  mintchoco: { bg: '#1f2b2a', card: '#2d3d3b', ac: '#7ee8c8', pi: '#12302a', ink: '#f2fffb', sub: '#a6cfc4' },
+  wine: { bg: '#2e1218', card: '#45212b', ac: '#ff8097', pi: '#2e1218', ink: '#fff0f3', sub: '#e0a7b3' },
+  forest: { bg: '#1c2a1d', card: '#2b3d2b', ac: '#bde58f', pi: '#1a2b16', ink: '#f4fbe9', sub: '#b4c9a2' },
   choco: { bg: '#3b2620', card: '#55372e', ac: '#ffb5c8', pi: '#3b2620', ink: '#fff3ea', sub: '#d9b8a8' },
-  mono: { bg: '#111111', card: '#222222', ac: '#ffffff', pi: '#111111', ink: '#ffffff', sub: '#9a9a9a' },
-  grape: { bg: '#4b1d6b', card: '#5f2c85', ac: '#ff8ad8', pi: '#4b1d6b', ink: '#ffffff', sub: '#d6b6f0' },
-  matcha: { bg: '#e3efd0', card: '#ffffff', ac: '#5e8c31', pi: '#ffffff', ink: '#24361a', sub: '#6f8a5a' }
+  mono: { bg: '#111111', card: '#222222', ac: '#ffffff', pi: '#111111', ink: '#ffffff', sub: '#9a9a9a' }
 };
-export const TN = { pink: '핑크', night: '밤하늘', mint: '민트', lav: '라벤더', sky: '하늘', lemon: '레몬', peach: '복숭아', cherry: '체리', choco: '초코', mono: '블랙', grape: '포도', matcha: '말차' };
+export const TN = { pink: '핑크', night: '밤하늘', grape: '포도', ocean: '깊은 바다', mintchoco: '민트초코', wine: '체리 와인', forest: '숲속', choco: '초코', mono: '블랙' };
+// 어두운 테마인지 (배경 밝기로)
+export const isDark = t => { const n = parseInt(t.bg.slice(1), 16); return ((n >> 16) * 299 + (n >> 8 & 255) * 587 + (n & 255) * 114) / 1000 < 128; };
+// 제목 글꼴: 폰에서 굵기가 안 깨지게 그 글꼴에 실제로 있는 굵기만 씀. z = 동글 기준 크기 비율
+export const FONTS = {
+  dongle: { n: '동글', css: 'Dongle:wght@700', fam: 'Dongle', w: 700, z: 1 },
+  jua: { n: '주아', css: 'Jua', fam: 'Jua', w: 400, z: .72 },
+  dohyeon: { n: '도현', css: 'Do+Hyeon', fam: 'Do Hyeon', w: 400, z: .74 },
+  gaegu: { n: '개구', css: 'Gaegu:wght@700', fam: 'Gaegu', w: 700, z: .7 },
+  gowun: { n: '고운돋움', css: 'Gowun+Dodum', fam: 'Gowun Dodum', w: 400, z: .64 },
+  pretendard: { n: '프리텐다드', css: '', fam: 'Pretendard Variable', w: 800, z: .66 }
+};
+export const fontCss = f => f.css ? `https://fonts.googleapis.com/css2?family=${f.css}&display=swap` : '';
 // 방송 후 다시보기 링크 버튼 (https 링크만)
 const vod = x => !/^https:\/\//.test(x.link || '') ? '' :
   `<a class="vod" href="${esc(x.link)}" target="_blank" rel="noopener">▶ <span class="vp">${/youtu/.test(x.link) ? '유튜브 ' : /chzzk/.test(x.link) ? '치지직 ' : ''}</span>다시보기</a>`;
@@ -71,7 +80,10 @@ function dayCard(d, dt) {
 export function render(s, st) {
   const t = TH[s.theme] || TH.pink, root = document.documentElement, now = today();
   for (const k in t) root.style.setProperty('--' + k, t[k]);
-  const dark = ['night', 'choco', 'mono', 'grape'].includes(s.theme);
+  const dark = isDark(t);
+  const f = FONTS[s.font] || FONTS.dongle, fl = document.getElementById('fdcss');
+  root.style.setProperty('--fd', `'${f.fam}',"Pretendard Variable",sans-serif`); root.style.setProperty('--fw', f.w); root.style.setProperty('--fz', f.z);
+  if (fl && fl.getAttribute('href') != fontCss(f)) fl.setAttribute('href', fontCss(f));
   root.style.colorScheme = dark ? 'dark' : 'light';
   root.style.setProperty('--sun', dark ? '#ff8f8f' : '#e5484d'); root.style.setProperty('--sat', dark ? '#8fb6ff' : '#3b7cf0');
   $('ttl').textContent = s.title;
