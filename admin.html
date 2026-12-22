@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dongle:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=50">
+<link rel="stylesheet" href="style.css?v=51">
 <style>
 #login{min-height:100vh;display:grid;place-items:center;text-align:center;padding:16px}
 #login h1{font-size:40px;margin:0 0 16px}
@@ -77,6 +77,7 @@ html,body{overflow-x:clip}.slot input{min-width:0}
 <form id="f">
 <label><span>제목</span><input type="text" id="title"></label>
 <div><span class="lbl">테마</span><div class="th" id="th"></div></div>
+<label><span>💬 이번 주 한마디 (제목 아래에 떠요, 주마다 따로)</span><input type="text" id="wmsg2" maxlength="60" placeholder="예: 이번 주는 공포게임 주간이에요 👻"></label>
 <div><span class="lbl" id="dlbl">요일별 게임 · 시간</span><div id="days"></div></div>
 <label><span>달력 아래 멘트 (예: 수·금 21:40~ 메이플랜드)</span><textarea id="note2" rows="3"></textarea></label>
 <div><span class="lbl">캐릭터 이미지 (배경 투명 PNG 추천)</span>
@@ -91,7 +92,7 @@ html,body{overflow-x:clip}.slot input{min-width:0}
 
 <div class="pv"><div class="pvl"><span>미리보기 — 쿠식이들이 보는 화면</span><span class="seg" id="seg"><button type="button" data-m="phone" aria-pressed="true">폰</button><button type="button" data-m="pc" aria-pressed="false">PC</button></span></div>
 <div class="frame" id="frame"><div class="view">
-<header><div class="wrap"><img class="appi" src="icons/icon-192.png?v=2" alt=""><div><h1 id="ttl"></h1><p id="range"></p></div><img id="char" alt="방송 캐릭터" hidden>
+<header><div class="wrap"><img class="appi" src="icons/icon-192.png?v=2" alt=""><div><h1 id="ttl"></h1><p id="range"></p><p id="wmsg" hidden></p></div><img id="char" alt="방송 캐릭터" hidden>
 <nav class="links top" aria-label="채널 링크"><a href="https://cafe.naver.com/findzky" aria-label="네이버 카페" title="네이버 카페"><img src="https://cafe.naver.com/favicon.ico" alt=""></a><a href="https://www.youtube.com/@즈키쿠" aria-label="유튜브" title="유튜브"><img src="https://www.google.com/s2/favicons?domain=youtube.com&amp;sz=64" alt=""></a><a href="https://chzzk.naver.com/25d498f6a601853e6b1d16d2e7884494" aria-label="치지직" title="치지직"><img src="https://www.google.com/s2/favicons?domain=chzzk.naver.com&amp;sz=64" alt=""></a></nav></div></header>
 <div class="wrap"><div id="live" hidden><div class="lv-h"><span class="dotr" aria-hidden="true"></span>지금 방송 중!</div><p id="liveGame"></p><div class="lv-b"><a href="https://www.youtube.com/@즈키쿠/live" target="_blank" rel="noopener">▶ 유튜브 라이브</a><a href="https://chzzk.naver.com/live/25d498f6a601853e6b1d16d2e7884494" target="_blank" rel="noopener">▶ 치지직 라이브</a></div></div></div>
 <main class="wrap">
@@ -118,7 +119,7 @@ html,body{overflow-x:clip}.slot input{min-width:0}
 <div id="toast" role="status" hidden></div>
 
 <script type="module">
-import { app, db, ref, TH, TN, EMPTY, D, render, bindCal, sunOf, key, add, today, wlab, p2, toast, $ } from './common.js?v=50';
+import { app, db, ref, TH, TN, EMPTY, D, render, bindCal, sunOf, key, add, today, wlab, p2, toast, $ } from './common.js?v=51';
 import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getDoc, setDoc, updateDoc, addDoc, collection, serverTimestamp, getCountFromServer, query, where, Timestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
@@ -166,6 +167,7 @@ $('th').innerHTML = Object.keys(TH).map(k => `<label title="${TN[k]}"><input typ
 function renderDays() {
   const days = cur().days;
   $('dlbl').textContent = `요일별 게임 · 시간 (${wlab(st.sel)})`;
+  $('wmsg2').value = cur().msg || '';
   $('days').innerHTML = D.map((d, i) => `<div class="day${days[i].off ? ' off' : ''}" id="r${i}"><div class="dh"><b>${d}</b><label class="off-t"><input type="checkbox" data-i="${i}" data-k="off">휴방</label><button type="button" class="ghost add" data-add="${i}"${days[i].slots.length > 2 ? ' disabled' : ''}>+ 방송 추가</button></div><div class="sl">` +
     days[i].slots.map((x, j) => `<div class="slot"><input type="text" data-i="${i}" data-j="${j}" data-k="game" placeholder="게임 이름" aria-label="${d}요일 ${j + 1}번째 게임"><input type="text" data-i="${i}" data-j="${j}" data-k="time" placeholder="21:00" aria-label="시간"><select data-i="${i}" data-j="${j}" data-k="kind" aria-label="콘텐츠 종류"><option value="">일반</option><option value="radio">심야라디오</option><option value="horror">공포게임</option><option value="maple">메이플랜드</option><option value="mystery">추리게임</option><option value="fps">FPS</option><option value="star">스타크래프트</option><option value="roblox">로블록스</option><option value="mc">마인크래프트</option><option value="love">미연시</option><option value="concert">콘서트</option><option value="talk">고민상담소</option></select><button type="button" class="ghost x" data-rm="${i}" data-j="${j}" aria-label="삭제"${days[i].slots.length < 2 ? ' hidden' : ''}>✕</button><input type="text" class="lnk" data-i="${i}" data-j="${j}" data-k="title" placeholder="방송 제목 (예: 169나로 망2 사냥 · 유튜브 영상 제목)" aria-label="방송 제목"><input type="text" class="lnk" data-i="${i}" data-j="${j}" data-k="link" placeholder="다시보기 링크 (방송 끝나고 유튜브·치지직 주소)" aria-label="다시보기 링크"></div>`).join('') +
     `</div><input type="text" class="omi" data-i="${i}" data-k="offMsg" placeholder="휴방 멘트 (예: 회사 회식이라 쉬어요)" aria-label="${d}요일 휴방 멘트"></div>`).join('');
@@ -186,6 +188,7 @@ $('f').addEventListener('input', e => {
   if (k == 'off') { cur().days[el.dataset.i].off = el.checked; $('r' + el.dataset.i).classList.toggle('off', el.checked); touch(); }
   else if (k == 'offMsg') { cur().days[el.dataset.i].offMsg = el.value; touch(); }
   else if (k) { cur().days[el.dataset.i].slots[el.dataset.j][k] = el.value; touch(); }
+  else if (el.id == 'wmsg2') { cur().msg = el.value.trim(); touch(); }
   else { if (el.name == 'th') s.theme = el.value; else if (el.id == 'title') s.title = el.value; else if (el.id == 'foot2') s.foot = el.value; else if (el.id == 'note2') s.note = el.value; mark(); }
   live();
 });

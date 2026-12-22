@@ -11,10 +11,10 @@
 <meta name="apple-mobile-web-app-title" content="즈키쿠 일정">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dongle:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=50">
+<link rel="stylesheet" href="style.css?v=51">
 </head><body>
 <div class="view">
-<header><div class="wrap"><img class="appi" src="icons/icon-192.png?v=2" alt=""><div><h1 id="ttl">즈키쿠 주간 방송 일정</h1><p id="range"></p></div><img id="char" alt="방송 캐릭터" hidden>
+<header><div class="wrap"><img class="appi" src="icons/icon-192.png?v=2" alt=""><div><h1 id="ttl">즈키쿠 주간 방송 일정</h1><p id="range"></p><p id="wmsg" hidden></p></div><img id="char" alt="방송 캐릭터" hidden>
 <button type="button" class="bell" id="bell" aria-label="알림 기록">🔔<i id="bellDot" hidden></i></button>
 <nav class="links top" aria-label="채널 링크"><a href="https://cafe.naver.com/findzky" aria-label="네이버 카페" title="네이버 카페"><img src="https://cafe.naver.com/favicon.ico" alt=""></a><a href="https://www.youtube.com/@즈키쿠" aria-label="유튜브" title="유튜브"><img src="https://www.google.com/s2/favicons?domain=youtube.com&amp;sz=64" alt=""></a><a href="https://chzzk.naver.com/25d498f6a601853e6b1d16d2e7884494" aria-label="치지직" title="치지직"><img src="https://www.google.com/s2/favicons?domain=chzzk.naver.com&amp;sz=64" alt=""></a></nav></div></header>
 <div class="wrap"><div id="live" hidden><div class="lv-h"><span class="dotr" aria-hidden="true"></span>지금 방송 중!</div><p id="liveGame"></p><div class="lv-b"><a href="https://www.youtube.com/@즈키쿠/live" target="_blank" rel="noopener">▶ 유튜브 라이브</a><a href="https://chzzk.naver.com/live/25d498f6a601853e6b1d16d2e7884494" target="_blank" rel="noopener">▶ 치지직 라이브</a></div></div></div>
@@ -36,7 +36,7 @@
 <div id="install" hidden><img src="icons/icon-192.png?v=2" alt=""><p><b>홈 화면에 추가하기</b><span id="instMsg"></span></p><button type="button" id="instBtn" hidden>추가</button><a id="instOpen" class="iopen" hidden></a><button type="button" class="x" id="instX" aria-label="닫기">✕</button></div>
 
 <script type="module">
-import { db, ref, VAPID, render, bindCal, sunOf, key, today, toast, esc, $ } from './common.js?v=50';
+import { db, ref, VAPID, render, bindCal, sunOf, key, today, toast, esc, $ } from './common.js?v=51';
 import { onSnapshot, doc, setDoc, serverTimestamp, collection, query, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const now = today();

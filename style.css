@@ -177,3 +177,5 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2
 #ntc li p{margin:3px 0;font-size:15px}
 #ntc li time{font-size:13px;color:var(--sub)}
 #ntc li.none{color:var(--sub);text-align:center}
+#wmsg{margin:6px 0 0;font-size:16px;font-weight:600;color:var(--ac);overflow-wrap:anywhere}
+@container (max-width:720px){#wmsg{font-size:14px;margin-top:3px}}

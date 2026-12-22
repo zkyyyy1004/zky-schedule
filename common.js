@@ -104,6 +104,7 @@ export function render(s, st) {
   // 고른 날 상세 (PC는 큰 카드, 폰은 요일 탭 아래)
   $('detail').innerHTML = dayCard(w.days[di], add(st.sel, di)); $('detail').dataset.st = stOf(w.days[di]);
   $('detail').classList.toggle('same', +add(st.sel, di) == +now); // 폰: 오늘 고르면 위 오늘 카드와 같아서 숨김
+  $('wmsg').textContent = st.week?.msg ? '💬 ' + st.week.msg : ''; $('wmsg').hidden = !st.week?.msg; // 이번 주 한마디
   $('wl').textContent = $('range').textContent;
   $('mt').textContent = `${st.vm.getFullYear()}년 ${st.vm.getMonth() + 1}월`;
   const nx = new Date(st.vm.getFullYear(), st.vm.getMonth() + 1, 1); let h = '';
