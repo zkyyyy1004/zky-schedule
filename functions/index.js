@@ -1,6 +1,6 @@
 // 서버 기능 3가지
 // 1) sendPush: 관리 앱 '알림 보내기' → pushes 문서 생김 → 알림 받기 누른 모든 기기에 보냄
-// 2) liveAlert: 방송 시작(live.on 켜짐) → "방송 시작!" 알림 (새벽 2~9시는 안 보냄)
+// 2) liveAlert: 방송 시작(live.on 켜짐) → "방송 시작!" 알림 (30분 안에 다시 켜면 생략, 새벽 2~9시는 안 보냄)
 // 3) chzzkWatch: 3분마다 치지직 방송 상태 확인 → 켜지면 live 켬, 꺼지면 자동으로 켠 것만 끔
 const { onDocumentCreated, onDocumentUpdated } = require('firebase-functions/v2/firestore');
 const { onSchedule } = require('firebase-functions/v2/scheduler');
@@ -44,10 +44,9 @@ exports.sendPush = onDocumentCreated({ document: 'pushes/{id}', region: REGION }
 exports.liveAlert = onDocumentUpdated({ document: 'site/main', region: REGION }, async e => {
   const was = e.data.before.data().live, now = e.data.after.data().live;
   if (!now?.on || was?.on) return; // 꺼짐→켜짐 순간에만
-  // 같은 날 이미 보냈으면 다시 안 보냄 (버튼 다시 누르거나 자동 감지가 겹쳐도 하루 한 번)
-  const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-  if (now.notified == day || quiet()) return;
-  await e.data.after.ref.update({ 'live.notified': day });
+  // 방송마다 보내되, 끊겼다 바로 다시 켠 경우(30분 안)는 한 번만
+  if (Date.now() - (+now.notified || 0) < 30 * 60e3 || quiet()) return;
+  await e.data.after.ref.update({ 'live.notified': Date.now() });
   await sendAll('🔴 즈키쿠 방송 시작!', now.game ? `${now.game} 하는 중이에요. 지금 들어오세요!` : '지금 들어오세요!');
 });
 
