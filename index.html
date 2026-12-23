@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="즈키쿠 일정">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" id="fdcss" href="https://fonts.googleapis.com/css2?family=Dongle:wght@700&display=swap">
-<link rel="stylesheet" href="style.css?v=54">
+<link rel="stylesheet" href="style.css?v=55">
 </head><body>
 <div class="view">
 <header><div class="wrap"><img class="appi" src="icons/icon-192.png?v=2" alt=""><div><h1 id="ttl">즈키쿠 주간 방송 일정</h1><p id="range"></p><p id="wmsg" hidden></p></div><img id="char" alt="방송 캐릭터" hidden>
@@ -36,8 +36,8 @@
 <div id="install" hidden><img src="icons/icon-192.png?v=2" alt=""><p><b>홈 화면에 추가하기</b><span id="instMsg"></span></p><button type="button" id="instBtn" hidden>추가</button><a id="instOpen" class="iopen" hidden></a><button type="button" class="x" id="instX" aria-label="닫기">✕</button></div>
 
 <script type="module">
-import { db, ref, VAPID, render, bindCal, sunOf, key, today, toast, esc, $ } from './common.js?v=54';
-import { onSnapshot, doc, setDoc, serverTimestamp, collection, query, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { db, ref, VAPID, render, bindCal, sunOf, key, today, toast, esc, $ } from './common.js?v=55';
+import { onSnapshot, doc, setDoc, serverTimestamp, collection, query, orderBy, limit, increment } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const now = today();
 const st = { sel: sunOf(now), vm: new Date(now.getFullYear(), now.getMonth(), 1) };
@@ -103,6 +103,14 @@ const ios = /iP(hone|ad|od)/.test(navigator.userAgent);
     else setTimeout(() => { if (!deferred) show('⋮ 메뉴 → 홈 화면에 추가 (다른 앱에서 열었다면 크롬으로 열기)', 'chrome'); }, 2500);
   }
 }
+// 접속 수: 날짜별 n = 접속 횟수(창 열 때마다 한 번), u = 그날 처음 온 기기 수. 기다리지 않고 보냄
+try {
+  if (!sessionStorage.getItem('zkyV')) {
+    const k = key(today()), first = localStorage.getItem('zkyVd') != k;
+    setDoc(doc(db, 'views', k), { n: increment(1), u: increment(first ? 1 : 0) }, { merge: true })
+      .then(() => { sessionStorage.setItem('zkyV', '1'); if (first) localStorage.setItem('zkyVd', k); }).catch(() => {});
+  }
+} catch (e) {}
 // 홈 화면 앱으로 연 기기 수 세기 (이름·계정 없이 기기마다 무작위 번호 하나, 하루 한 번만 기록)
 if (standalone) try {
   let id = localStorage.getItem('zkyId'); if (!id) localStorage.setItem('zkyId', id = crypto.randomUUID());
