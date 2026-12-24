@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" id="fdcss" href="https://fonts.googleapis.com/css2?family=Dongle:wght@700&display=swap">
-<link rel="stylesheet" href="style.css?v=58">
+<link rel="stylesheet" href="style.css?v=59">
 <style>
 #login{min-height:100vh;display:grid;place-items:center;text-align:center;padding:16px}
 #login h1{font-size:40px;margin:0 0 16px}
@@ -91,6 +91,7 @@ html,body{overflow-x:clip}.slot input{min-width:0}
 <div class="row"><label class="file">이미지 올리기<input type="file" id="img" accept="image/*"></label><button type="button" class="ghost" id="rm">빼기</button></div></div>
 <label><span>아래 문구</span><input type="text" id="foot2"></label>
 </form>
+<div class="row" style="margin:12px 0"><button type="button" id="dayShot">📸 고른 날 카드만 이미지로 저장</button><span style="font-size:13px;color:var(--sub);align-self:center">미리보기 달력에서 날짜를 고르고 눌러요 · 공지용</span></div>
 <details id="cardbox"><summary>카드 이미지로 저장</summary><img id="out" alt="일정 카드 미리보기">
 <div class="row"><button type="button" id="dl">이미지 저장</button></div>
 <p style="color:var(--sub);font-size:14px">파일 이름은 저장한 시간으로 붙어요.</p></details>
@@ -126,7 +127,7 @@ html,body{overflow-x:clip}.slot input{min-width:0}
 <div id="toast" role="status" hidden></div>
 
 <script type="module">
-import { app, db, ref, esc, TH, TN, FONTS, fontCss, isDark, EMPTY, D, render, bindCal, sunOf, key, add, today, wlab, p2, toast, $ } from './common.js?v=58';
+import { app, db, ref, esc, TH, TN, FONTS, fontCss, isDark, EMPTY, D, render, bindCal, sunOf, key, add, today, wlab, p2, toast, $ } from './common.js?v=59';
 import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getDoc, setDoc, updateDoc, addDoc, collection, serverTimestamp, getCountFromServer, query, where, Timestamp, getDocs, deleteDoc, doc, orderBy, increment, writeBatch } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
@@ -302,6 +303,24 @@ $('lvBtn').addEventListener('click', async () => {
 });
 $('cp').addEventListener('click', () => navigator.clipboard.writeText($('uid').textContent).then(() => toast('복사했어요')));
 
+// ---- 고른 날 카드만 이미지로 (팬 폰 화면 모양 그대로) ----
+$('dayShot').addEventListener('click', async () => {
+  const src = document.querySelector('.view #detail'); if (!src) return;
+  $('dayShot').disabled = true;
+  const w = document.createElement('div');
+  w.className = 'view'; w.style.cssText = 'position:fixed;left:-10000px;top:0;width:460px;padding:18px;background:var(--bg)';
+  w.innerHTML = src.outerHTML; w.firstElementChild.classList.remove('same'); w.firstElementChild.style.margin = '0';
+  document.body.append(w);
+  try {
+    await Promise.all([...w.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+    const { domToPng } = await import('https://cdn.jsdelivr.net/npm/modern-screenshot@4/+esm');
+    const url = await domToPng(w, { scale: 2.5 });
+    const now = today(), di = st.day ?? (+sunOf(now) == +st.sel ? now.getDay() : 0), d = add(st.sel, di);
+    const a = document.createElement('a'); a.href = url; a.download = `방송카드_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}.png`; a.click();
+    toast('카드 이미지를 저장했어요');
+  } catch (e) { toast('이미지를 못 만들었어요 (' + (e.message || e) + ')'); }
+  w.remove(); $('dayShot').disabled = false;
+});
 // ---- 카드 이미지 ----
 function fit(x, txt, w, size, fam) { do { x.font = `${size}px ${fam}`; size -= 2; } while (x.measureText(txt).width > w && size > 20); }
 async function draw() {
