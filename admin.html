@@ -11,9 +11,9 @@
 <meta name="theme-color" content="#ff5c8a">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" id="fdcss" href="https://fonts.googleapis.com/css2?family=Dongle:wght@700&display=swap">
-<link rel="stylesheet" href="style.css?v=59">
+<link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" id="fdcss" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Dongle:wght@700&display=swap">
+<link rel="stylesheet" href="style.css?v=60">
 <style>
 #login{min-height:100vh;display:grid;place-items:center;text-align:center;padding:16px}
 #login h1{font-size:40px;margin:0 0 16px}
@@ -127,7 +127,7 @@ html,body{overflow-x:clip}.slot input{min-width:0}
 <div id="toast" role="status" hidden></div>
 
 <script type="module">
-import { app, db, ref, esc, TH, TN, FONTS, fontCss, isDark, EMPTY, D, render, bindCal, sunOf, key, add, today, wlab, p2, toast, $ } from './common.js?v=59';
+import { app, db, ref, esc, TH, TN, FONTS, fontCss, isDark, EMPTY, D, render, bindCal, sunOf, key, add, today, wlab, p2, toast, $ } from './common.js?v=60';
 import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getDoc, setDoc, updateDoc, addDoc, collection, serverTimestamp, getCountFromServer, query, where, Timestamp, getDocs, deleteDoc, doc, orderBy, increment, writeBatch } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
@@ -171,7 +171,7 @@ onAuthStateChanged(auth, async u => {
 });
 
 bindCal(st, redraw);
-for (const f of Object.values(FONTS)) if (f.css) document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${fontCss(f)}">`);
+for (const f of Object.values(FONTS)) if (f.css) document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" crossorigin="anonymous" href="${fontCss(f)}">`);
 $('fp').innerHTML = Object.entries(FONTS).map(([k, f]) => `<label><input type="radio" name="fp" value="${k}"><span style="font:${f.w} ${Math.round(30 * f.z)}px '${f.fam}',sans-serif">${f.n} 방송 일정</span></label>`).join('');
 $('th').innerHTML = Object.keys(TH).map(k => `<label title="${TN[k]}"><input type="radio" name="th" value="${k}" aria-label="${TN[k]}"><i style="background:linear-gradient(135deg,${TH[k].bg} 50%,${TH[k].ac} 50%)"></i><small>${TN[k]}</small></label>`).join('');
 
