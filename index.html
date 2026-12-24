@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="즈키쿠 일정">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" id="fdcss" href="https://fonts.googleapis.com/css2?family=Dongle:wght@700&display=swap">
-<link rel="stylesheet" href="style.css?v=56">
+<link rel="stylesheet" href="style.css?v=57">
 </head><body>
 <div class="view">
 <header><div class="wrap"><img class="appi" src="icons/icon-192.png?v=2" alt=""><div><h1 id="ttl">즈키쿠 주간 방송 일정</h1><p id="range"></p><p id="wmsg" hidden></p></div><img id="char" alt="방송 캐릭터" hidden>
@@ -32,12 +32,12 @@
 </main>
 </div>
 <div id="toast" role="status" hidden></div>
-<dialog id="rank" class="dlg" aria-label="출석 순위"><div class="nh"><b>🏆 출석 순위</b><button type="button" id="rankX" aria-label="닫기">✕</button></div><p class="mine" id="rankMe"></p><ul id="rankList"></ul></dialog>
+<dialog id="rank" class="dlg" aria-label="출석 순위"><div class="nh"><b>🏆 출석 순위</b><button type="button" id="rankX" aria-label="닫기">✕</button></div><p class="mine"><span id="rankMe"></span> <button type="button" class="nick" id="nickBtn">닉네임 정하기</button></p><ul id="rankList"></ul></dialog>
 <dialog id="ntc" class="dlg" aria-label="알림 기록"><div class="nh"><b>🔔 알림 기록</b><button type="button" id="ntcX" aria-label="닫기">✕</button></div><ul id="ntcList"></ul></dialog>
 <div id="install" hidden><img src="icons/icon-192.png?v=2" alt=""><p><b>홈 화면에 추가하기</b><span id="instMsg"></span></p><button type="button" id="instBtn" hidden>추가</button><a id="instOpen" class="iopen" hidden></a><button type="button" class="x" id="instX" aria-label="닫기">✕</button></div>
 
 <script type="module">
-import { db, ref, VAPID, render, bindCal, sunOf, key, today, toast, esc, $ } from './common.js?v=56';
+import { db, ref, VAPID, render, bindCal, sunOf, key, today, toast, esc, $ } from './common.js?v=57';
 import { onSnapshot, doc, setDoc, getDocs, serverTimestamp, collection, query, orderBy, limit, increment } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const now = today();
@@ -78,13 +78,22 @@ $('attBtn').addEventListener('click', async () => {
 });
 $('rankBtn').addEventListener('click', async () => {
   $('rankList').innerHTML = '<li class="none">불러오는 중…</li>'; $('rank').showModal();
-  $('rankMe').textContent = me ? `내 출석: ${me.n}번 (${me.name})` : '방송 중에 ✅ 출석체크를 눌러 보세요!';
+  const nm = (() => { try { return localStorage.getItem('zkyName') || ''; } catch (e) { return ''; } })();
+  $('rankMe').textContent = me ? `내 출석: ${me.n}번 (${me.name})` : nm ? `닉네임: ${nm} · 방송 중에 ✅ 출석체크를 눌러 보세요!` : '닉네임을 정하고 방송 중에 ✅ 출석체크를 눌러 보세요!';
+  $('nickBtn').textContent = nm ? '닉네임 바꾸기' : '닉네임 정하기';
   try {
     const q = await getDocs(query(collection(db, 'attend'), orderBy('n', 'desc'), limit(30)));
     $('rankList').innerHTML = q.empty ? '<li class="none">아직 출석한 쿠식이가 없어요</li>' : q.docs.map((d, i) => `<li class="rk${d.id == myId ? ' me' : ''}"><em>${['🥇', '🥈', '🥉'][i] || i + 1}</em><b>${esc(d.data().name)}</b><span>${d.data().n}번</span></li>`).join('');
   } catch (e) { $('rankList').innerHTML = '<li class="none">순위를 못 불러왔어요</li>'; }
 });
 $('rankX').addEventListener('click', () => $('rank').close());
+// 닉네임은 이 폰에 저장해두고, 다음 출석 때 순위에 반영
+$('nickBtn').addEventListener('click', () => {
+  let old = ''; try { old = localStorage.getItem('zkyName') || ''; } catch (e) {}
+  const n = (prompt('출석체크 닉네임 (12자까지)', old) || '').trim().slice(0, 12); if (!n) return;
+  try { localStorage.setItem('zkyName', n); } catch (e) {}
+  $('rankMe').textContent = `닉네임: ${n} · 다음 출석부터 이 이름으로 올라가요`; $('nickBtn').textContent = '닉네임 바꾸기';
+});
 $('rank').addEventListener('click', e => { if (e.target == $('rank')) $('rank').close(); });
 // 알림 기록: 여태 보낸 알림 (새 알림이 있으면 종에 빨간 점)
 {
