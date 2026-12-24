@@ -15,6 +15,20 @@ service cloud.firestore {
       allow update: if request.resource.data.keys().hasOnly(['n', 'u']) && request.resource.data.n == resource.data.n + 1 && request.resource.data.u in [resource.data.u, resource.data.u + 1];
       allow read: if owner();
     }
+    // 출석체크: 방송 중(켜진 지 8시간 안)일 때만, 방송마다 한 번, 1씩만
+    match /attend/{i} {
+      function live() { return get(/databases/$(database)/documents/site/main).data.live; }
+      function ok() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['name', 'n', 'last', 'at']) && d.name is string && d.name.size() > 0 && d.name.size() <= 12
+          && live().on == true && request.time < live().at + duration.value(8, 'h')
+          && d.last == string(live().at.toMillis()) && d.at == request.time;
+      }
+      allow create: if ok() && request.resource.data.n == 1;
+      allow update: if ok() && request.resource.data.n == resource.data.n + 1 && resource.data.last != request.resource.data.last;
+      allow read: if true;
+      allow delete: if owner();
+    }
     // 팬 화면 알림 기록: 누구나 읽기, 쓰기는 서버만
     match /notices/{n} { allow read: if true; }
     // 알림 보내기는 즈키만

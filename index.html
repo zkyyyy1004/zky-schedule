@@ -11,13 +11,13 @@
 <meta name="apple-mobile-web-app-title" content="즈키쿠 일정">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" id="fdcss" href="https://fonts.googleapis.com/css2?family=Dongle:wght@700&display=swap">
-<link rel="stylesheet" href="style.css?v=55">
+<link rel="stylesheet" href="style.css?v=56">
 </head><body>
 <div class="view">
 <header><div class="wrap"><img class="appi" src="icons/icon-192.png?v=2" alt=""><div><h1 id="ttl">즈키쿠 주간 방송 일정</h1><p id="range"></p><p id="wmsg" hidden></p></div><img id="char" alt="방송 캐릭터" hidden>
-<button type="button" class="bell" id="bell" aria-label="알림 기록">🔔<i id="bellDot" hidden></i></button>
+<button type="button" class="bell" id="rankBtn" aria-label="출석 순위">🏆</button><button type="button" class="bell" id="bell" aria-label="알림 기록">🔔<i id="bellDot" hidden></i></button>
 <nav class="links top" aria-label="채널 링크"><a href="https://cafe.naver.com/findzky" aria-label="네이버 카페" title="네이버 카페"><img src="https://cafe.naver.com/favicon.ico" alt=""></a><a href="https://www.youtube.com/@즈키쿠" aria-label="유튜브" title="유튜브"><img src="https://www.google.com/s2/favicons?domain=youtube.com&amp;sz=64" alt=""></a><a href="https://chzzk.naver.com/25d498f6a601853e6b1d16d2e7884494" aria-label="치지직" title="치지직"><img src="https://www.google.com/s2/favicons?domain=chzzk.naver.com&amp;sz=64" alt=""></a></nav></div></header>
-<div class="wrap"><div id="live" hidden><div class="lv-h"><span class="dotr" aria-hidden="true"></span>지금 방송 중!</div><p id="liveGame"></p><div class="lv-b"><a href="https://www.youtube.com/@즈키쿠/live" target="_blank" rel="noopener">▶ 유튜브 라이브</a><a href="https://chzzk.naver.com/live/25d498f6a601853e6b1d16d2e7884494" target="_blank" rel="noopener">▶ 치지직 라이브</a></div></div></div>
+<div class="wrap"><div id="live" hidden><div class="lv-h"><span class="dotr" aria-hidden="true"></span>지금 방송 중!</div><p id="liveGame"></p><button type="button" class="att" id="attBtn">✅ 출석체크</button><div class="lv-b"><a href="https://www.youtube.com/@즈키쿠/live" target="_blank" rel="noopener">▶ 유튜브 라이브</a><a href="https://chzzk.naver.com/live/25d498f6a601853e6b1d16d2e7884494" target="_blank" rel="noopener">▶ 치지직 라이브</a></div></div></div>
 <main class="wrap">
 <aside>
 <div class="cal"><div class="ch"><button type="button" id="pm" aria-label="이전 달">‹</button><h2 id="mt"></h2><button type="button" id="nm" aria-label="다음 달">›</button></div>
@@ -32,12 +32,13 @@
 </main>
 </div>
 <div id="toast" role="status" hidden></div>
-<dialog id="ntc" aria-label="알림 기록"><div class="nh"><b>🔔 알림 기록</b><button type="button" id="ntcX" aria-label="닫기">✕</button></div><ul id="ntcList"></ul></dialog>
+<dialog id="rank" class="dlg" aria-label="출석 순위"><div class="nh"><b>🏆 출석 순위</b><button type="button" id="rankX" aria-label="닫기">✕</button></div><p class="mine" id="rankMe"></p><ul id="rankList"></ul></dialog>
+<dialog id="ntc" class="dlg" aria-label="알림 기록"><div class="nh"><b>🔔 알림 기록</b><button type="button" id="ntcX" aria-label="닫기">✕</button></div><ul id="ntcList"></ul></dialog>
 <div id="install" hidden><img src="icons/icon-192.png?v=2" alt=""><p><b>홈 화면에 추가하기</b><span id="instMsg"></span></p><button type="button" id="instBtn" hidden>추가</button><a id="instOpen" class="iopen" hidden></a><button type="button" class="x" id="instX" aria-label="닫기">✕</button></div>
 
 <script type="module">
-import { db, ref, VAPID, render, bindCal, sunOf, key, today, toast, esc, $ } from './common.js?v=55';
-import { onSnapshot, doc, setDoc, serverTimestamp, collection, query, orderBy, limit, increment } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { db, ref, VAPID, render, bindCal, sunOf, key, today, toast, esc, $ } from './common.js?v=56';
+import { onSnapshot, doc, setDoc, getDocs, serverTimestamp, collection, query, orderBy, limit, increment } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const now = today();
 const st = { sel: sunOf(now), vm: new Date(now.getFullYear(), now.getMonth(), 1) };
@@ -55,9 +56,36 @@ onSnapshot(ref, snap => {
   try { seen = +localStorage.getItem('zkySeen') || 0; } catch (e) {}
   if (t > seen && (seen || !first)) toast('방송 일정이 업데이트됐어요!');
   try { localStorage.setItem('zkySeen', t); } catch (e) {}
-  first = false; redraw();
+  first = false; redraw(); attUi();
 }, () => { $('list').innerHTML = '<div class="empty">일정을 못 불러왔어요. 잠시 후 새로고침해 주세요.</div>'; });
 
+// 출석체크: 방송 중일 때 방송마다 한 번. 기기마다 무작위 번호 + 닉네임 (서버 규칙이 방송 중인지·1씩만 오르는지 확인)
+let me = null;
+const myId = (() => { try { let i = localStorage.getItem('zkyId'); if (!i) localStorage.setItem('zkyId', i = crypto.randomUUID()); return i; } catch (e) { return null; } })();
+const liveKey = () => s?.live?.on && s.live.at?.toMillis ? String(s.live.at.toMillis()) : '';
+function attUi() {
+  const done = !!liveKey() && me?.last == liveKey();
+  $('attBtn').textContent = done ? `✅ 출석 완료 · ${me.n}번째` : '✅ 출석체크'; $('attBtn').classList.toggle('done', done); $('attBtn').disabled = done;
+}
+if (myId) onSnapshot(doc(db, 'attend', myId), d => { me = d.data() || null; attUi(); }, () => {});
+$('attBtn').addEventListener('click', async () => {
+  if (!myId || !liveKey()) return toast('방송 중일 때만 출석할 수 있어요');
+  let name = ''; try { name = localStorage.getItem('zkyName') || ''; } catch (e) {}
+  if (!name) { name = (prompt('출석체크 닉네임을 써 주세요 (12자까지)') || '').trim().slice(0, 12); if (!name) return; try { localStorage.setItem('zkyName', name); } catch (e) {} }
+  $('attBtn').disabled = true;
+  try { await setDoc(doc(db, 'attend', myId), { name, n: increment(1), last: liveKey(), at: serverTimestamp() }, { merge: true }); toast(`${name}님 출석 완료! 💗`); }
+  catch (e) { toast('출석이 안 됐어요. 잠시 후 다시 눌러 주세요'); $('attBtn').disabled = false; }
+});
+$('rankBtn').addEventListener('click', async () => {
+  $('rankList').innerHTML = '<li class="none">불러오는 중…</li>'; $('rank').showModal();
+  $('rankMe').textContent = me ? `내 출석: ${me.n}번 (${me.name})` : '방송 중에 ✅ 출석체크를 눌러 보세요!';
+  try {
+    const q = await getDocs(query(collection(db, 'attend'), orderBy('n', 'desc'), limit(30)));
+    $('rankList').innerHTML = q.empty ? '<li class="none">아직 출석한 쿠식이가 없어요</li>' : q.docs.map((d, i) => `<li class="rk${d.id == myId ? ' me' : ''}"><em>${['🥇', '🥈', '🥉'][i] || i + 1}</em><b>${esc(d.data().name)}</b><span>${d.data().n}번</span></li>`).join('');
+  } catch (e) { $('rankList').innerHTML = '<li class="none">순위를 못 불러왔어요</li>'; }
+});
+$('rankX').addEventListener('click', () => $('rank').close());
+$('rank').addEventListener('click', e => { if (e.target == $('rank')) $('rank').close(); });
 // 알림 기록: 여태 보낸 알림 (새 알림이 있으면 종에 빨간 점)
 {
   let list = [];
