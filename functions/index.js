@@ -82,8 +82,9 @@ async function fillVod(ref, data) {
   const w = data.weeks?.[week] || { days: Array.from({ length: 7 }, () => ({ off: false, slots: [{ game: '', time: '' }] })) };
   const d = w.days[dow];
   const link = 'https://youtu.be/' + vid.id, title = cleanTitle(vid.title);
-  if (d.off || !d.slots?.some(x => x.game)) w.days[dow] = { off: false, slots: [{ game: v.game || title || '방송', time: '', link, title }] };
-  else { const x = d.slots.find(x => x.game && !x.link); if (x) { x.link = link; x.title ||= title; } else if (d.slots.length < 3) d.slots.push({ game: v.game || '방송', time: '', link, title }); }
+  const hm = new Date(v.since + 9 * 3600e3).toISOString().slice(11, 16); // 방송 시작 시각 (한국)
+  if (d.off || !d.slots?.some(x => x.game)) w.days[dow] = { off: false, slots: [{ game: v.game || title || '방송', time: hm, link, title }] };
+  else { const x = d.slots.find(x => x.game && !x.link); if (x) { x.link = link; x.title ||= title; x.time ||= hm; } else if (d.slots.length < 3) d.slots.push({ game: v.game || '방송', time: hm, link, title }); }
   await ref.update({ ['weeks.' + week]: w, 'live.vod': FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() });
 }
 
