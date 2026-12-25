@@ -73,7 +73,7 @@ function dayCard(d, dt) {
   const pic = none ? 'think' : d.off ? 'rest' : d.slots.find(x => x.kind)?.kind || 'on';
   return `<img class="hero" src="icons/${pic}.jpg?v=7" alt=""><div class="tb"><div class="tl">${isT ? '오늘 · ' : ''}${dt.getMonth() + 1}월 ${dt.getDate()}일 (${D[dt.getDay()]})</div>` +
     (none ? `<div class="tg sm">${isT ? '오늘 ' : ''}일정은 아직 없어요</div>` : d.off ? `<div class="tg">${isT ? '오늘은 ' : ''}휴방이에요</div>${d.offMsg ? `<div class="tm">${esc(d.offMsg)}</div>` : ''}`
-      : d.slots.map(x => `<div class="tg"><em>${esc(x.game || '미정')}${KN[x.kind] && !(x.game || '').includes(KN[x.kind]) ? `<small class="kd">${KN[x.kind]}</small>` : ''}</em>${x.time ? `<span>${esc(x.time)}</span>` : ''}</div>${x.title ? `<div class="tt">${esc(x.title)}</div>` : ''}${vod(x)}`).join('')) + '</div>';
+      : d.slots.map(x => `<div class="tg"><em>${esc(x.game || '미정')}${KN[x.kind] && !(x.game || '').includes(KN[x.kind]) ? `<small class="kd">${KN[x.kind]}</small>` : ''}</em>${x.time ? `<span>${esc(x.time)}</span>` : ''}</div>${x.title || vod(x) ? `<div class="tv">${x.title ? `<div class="tt">${esc(x.title)}</div>` : '<span></span>'}${vod(x)}</div>` : ''}`).join('')) + '</div>';
 }
 
 // st = { sel: 고른 주 일요일, vm: 달력에 보이는 달 1일, week: 그 주 데이터 또는 undefined, label: 달력 아래 붙일 말 }

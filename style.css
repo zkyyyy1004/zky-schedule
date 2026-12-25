@@ -192,3 +192,5 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2
 .dlg .mine{padding:10px 18px 0;font-size:15px;color:var(--sub)}
 .bell+.bell{margin-inline-start:0}
 .dlg .nick{min-height:30px;padding:0 10px;margin-inline-start:6px;border-radius:10px;font-size:13px;vertical-align:1px}
+/* 큰 카드: 방송 제목 옆에 다시보기 (한 줄 아끼기) */
+.tv{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 6px}.tv .tt{flex:1;min-width:0;margin:0}.tv .vod{flex:none;margin:0}
