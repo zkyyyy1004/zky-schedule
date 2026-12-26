@@ -84,7 +84,15 @@ async function fillVod(ref, data) {
   const link = 'https://youtu.be/' + vid.id, title = cleanTitle(vid.title);
   const hm = new Date(v.since + 9 * 3600e3).toISOString().slice(11, 16); // 방송 시작 시각 (한국)
   if (d.off || !d.slots?.some(x => x.game)) w.days[dow] = { off: false, slots: [{ game: v.game || title || '방송', time: hm, link, title }] };
-  else { const x = d.slots.find(x => x.game && !x.link); if (x) { x.link = link; x.title ||= title; x.time ||= hm; } else if (d.slots.length < 3) d.slots.push({ game: v.game || '방송', time: hm, link, title }); }
+  else {
+    // 한 방송을 이어서 한 경우: 방송 시작 1시간 전 ~ 끝난 시각 사이에 잡혀 있던 칸에 모두 같은 다시보기
+    const mins = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
+    const from = mins(hm) - 60, to = mins(new Date(Date.now() + 9 * 3600e3).toISOString().slice(11, 16)) + (kst(Date.now()).dow != dow ? 1440 : 0);
+    const within = d.slots.filter(x => x.game && !x.link && mins(x.time) != null && mins(x.time) >= from && mins(x.time) <= to);
+    const x = within[0] || d.slots.find(x => x.game && !x.link);
+    if (x) { for (const y of within.length ? within : [x]) { y.link = link; y.title ||= y == x ? title : ''; if (!y.title) delete y.title; } x.time ||= hm; }
+    else if (d.slots.length < 3) d.slots.push({ game: v.game || '방송', time: hm, link, title });
+  }
   await ref.update({ ['weeks.' + week]: w, 'live.vod': FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() });
 }
 
