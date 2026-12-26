@@ -95,8 +95,10 @@ exports.chzzkWatch = onSchedule({ schedule: 'every 3 minutes', region: REGION, t
   if (r?.ok) {
     const c = (await r.json()).content || {};
     const open = c.status == 'OPEN';
-    if (open && !live.on) return ref.update({ 'live.on': true, 'live.auto': true, 'live.game': c.liveCategoryValue || '', 'live.at': FieldValue.serverTimestamp() });
-    if (!open && live.on && live.auto) return ref.update({ 'live.on': false });
+    if (open && !live.on) return ref.update({ 'live.on': true, 'live.auto': true, 'live.cz': true, 'live.game': c.liveCategoryValue || '', 'live.at': FieldValue.serverTimestamp() });
+    // 버튼으로 켰어도 치지직에서 방송 중인 걸 한 번 봤으면 기억 → 치지직이 꺼지면 같이 끔 (유튜브만 켠 날은 안 건드림)
+    if (open && live.on && !live.cz) return ref.update({ 'live.cz': true });
+    if (!open && live.on && (live.auto || live.cz)) return ref.update({ 'live.on': false });
   }
   if (!live.on) await fillVod(ref, data);
 });
