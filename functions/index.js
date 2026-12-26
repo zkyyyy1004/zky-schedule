@@ -88,17 +88,26 @@ async function fillVod(ref, data) {
   await ref.update({ ['weeks.' + week]: w, 'live.vod': FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() });
 }
 
+// 유튜브 라이브 중인지 (키 없이 채널 /live 페이지로 확인)
+async function ytLive() {
+  const r = await fetch(`https://www.youtube.com/channel/${YT}/live`, { headers: { 'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'ko' } }).catch(() => null);
+  if (!r?.ok) return null; // 모르겠으면 null (상태를 바꾸지 않음)
+  const t = await r.text();
+  return /"isLiveNow":true/.test(t);
+}
+
 exports.chzzkWatch = onSchedule({ schedule: 'every 3 minutes', region: REGION, timeZone: 'Asia/Seoul' }, async () => {
   const ref = getFirestore().doc('site/main');
   const data = (await ref.get()).data() || {}, live = data.live || {};
   const r = await fetch(`https://api.chzzk.naver.com/polling/v2/channels/${CHZZK}/live-status`, { headers: { 'User-Agent': 'Mozilla/5.0' } }).catch(() => null);
-  if (r?.ok) {
-    const c = (await r.json()).content || {};
-    const open = c.status == 'OPEN';
-    if (open && !live.on) return ref.update({ 'live.on': true, 'live.auto': true, 'live.cz': true, 'live.game': c.liveCategoryValue || '', 'live.at': FieldValue.serverTimestamp() });
-    // 버튼으로 켰어도 치지직에서 방송 중인 걸 한 번 봤으면 기억 → 치지직이 꺼지면 같이 끔 (유튜브만 켠 날은 안 건드림)
-    if (open && live.on && !live.cz) return ref.update({ 'live.cz': true });
-    if (!open && live.on && (live.auto || live.cz)) return ref.update({ 'live.on': false });
-  }
+  const c = r?.ok ? ((await r.json()).content || {}) : null;
+  const yt = await ytLive();
+  if (!c && yt === null) { if (!live.on) await fillVod(ref, data); return; } // 둘 다 확인 실패면 건드리지 않음
+  const open = c?.status == 'OPEN' || yt === true;
+  if (open && !live.on) return ref.update({ 'live.on': true, 'live.auto': true, 'live.cz': true, 'live.game': c?.liveCategoryValue || '', 'live.at': FieldValue.serverTimestamp() });
+  // 버튼으로 켰어도 치지직·유튜브에서 방송 중인 걸 한 번 봤으면 기억 → 둘 다 꺼지면 같이 끔
+  if (open && live.on && !live.cz) return ref.update({ 'live.cz': true });
+  // 확인 못 한 쪽이 있으면 끄지 않음 (잘못 꺼지는 것 방지)
+  if (!open && c && yt !== null && live.on && (live.auto || live.cz)) return ref.update({ 'live.on': false });
   if (!live.on) await fillVod(ref, data);
 });

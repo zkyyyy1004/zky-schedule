@@ -183,7 +183,7 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2
 @container (max-width:720px){#wmsg{font-size:14px;margin-top:3px}}
 
 /* 출석체크 */
-.att{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;min-height:52px;padding:6px 14px;border-radius:14px;background:#fff;color:#c8102e;font:var(--fw) calc(26px*var(--fz))/1.25 var(--fd);overflow:visible}
+.att{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:12px 0 18px;min-height:52px;padding:6px 14px;border-radius:999px;background:#ffd166;color:#3d2a04;box-shadow:0 4px 0 #0000002e;font:var(--fw) calc(26px*var(--fz))/1.25 var(--fd);overflow:visible}
 .att i{font-style:normal;font-size:20px;line-height:1}
 .att:disabled{opacity:1;cursor:default}
 .att.done{background:#ffffff2b;color:#fff;box-shadow:inset 0 0 0 2px #ffffff66}
